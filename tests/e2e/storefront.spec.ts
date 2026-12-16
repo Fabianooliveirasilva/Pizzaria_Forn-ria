@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const pages = ["/", "/cardapio", "/cardapio/margherita"];
+const pages = ["/", "/cardapio", "/cardapio/margherita", "/montar", "/montar?sabor=margherita"];
 
 for (const path of pages) {
   test(`${path} não tem violações de acessibilidade nem rolagem lateral no celular`, async ({ page }) => {

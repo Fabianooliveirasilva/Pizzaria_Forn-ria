@@ -4,6 +4,7 @@ import { PrismaClient } from "@/generated/prisma/client";
 import { pricePizza } from "@/server/pizza-pricing";
 import { toPizzaCatalog } from "@/server/catalog-map";
 import { pizzaCatalogQuery } from "@/server/catalog-query";
+import { quoteItems } from "@/server/quote";
 import { publicMenu } from "@/server/menu";
 import { seed } from "../../prisma/seed-lib";
 
@@ -83,5 +84,20 @@ describe("cardápio público", () => {
       prices: expect.any(Object),
     });
     expect(JSON.stringify(menu)).not.toMatch(/deletedAt|createdAt|updatedAt|sortOrder/);
+  });
+});
+
+describe("cotação", () => {
+  it("usa o preço atual do banco e a regra configurada na loja", async () => {
+    const size = await db.pizzaSize.findUniqueOrThrow({ where: { name: "Grande" } });
+    const dough = await db.dough.findFirstOrThrow();
+    const ids = await db.flavor.findMany({ where: { slug: { in: ["mucarela", "parma-rucula"] } }, orderBy: { sortOrder: "asc" } });
+    const items = [{ sizeId: size.id, doughId: dough.id, flavorIds: ids.map((f) => f.id), quantity: 1 }];
+
+    await db.storeSettings.update({ where: { id: 1 }, data: { pricingMode: "AVERAGE" } });
+    expect((await quoteItems(db, items)).subtotalCents).toBe(6350);
+
+    await db.storeSettings.update({ where: { id: 1 }, data: { pricingMode: "HIGHEST" } });
+    expect(await quoteItems(db, items)).toMatchObject({ subtotalCents: 6900, pricingMode: "HIGHEST" });
   });
 });

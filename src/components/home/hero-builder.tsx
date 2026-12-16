@@ -36,12 +36,14 @@ export function HeroBuilder({ flavors }: { flavors: [Flavor, Flavor, ...Flavor[]
         <div className="grid max-w-md gap-5 lg:self-start">
           <HalfPicker flavors={flavors} legend="Metade esquerda" name="left" value={left.id} onChange={pick(setLeft)} />
           <HalfPicker flavors={flavors} legend="Metade direita" name="right" value={right.id} onChange={pick(setRight)} />
-          <Link
-            href="/cardapio"
-            className="mt-1 flex min-h-12 w-fit items-center rounded-full bg-farinha px-7 font-semibold text-verde hover:bg-salvia"
-          >
-            Ver cardápio
-          </Link>
+          <div className="mt-1 flex flex-wrap gap-3">
+            <Link href="/montar" className="flex min-h-12 items-center rounded-full bg-farinha px-7 font-semibold text-verde hover:bg-salvia">
+              Montar minha pizza
+            </Link>
+            <Link href="/cardapio" className="flex min-h-12 items-center rounded-full border border-farinha/50 px-7 font-semibold hover:border-farinha">
+              Ver cardápio
+            </Link>
+          </div>
         </div>
       </div>
     </section>

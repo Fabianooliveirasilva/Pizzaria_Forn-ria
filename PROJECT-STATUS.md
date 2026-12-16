@@ -8,6 +8,8 @@
 
 - Etapa 4 (vitrine): home e cardápio lendo o banco, página por sabor, aberto/fechado, entrega e horários, cupons públicos, sitemap, robots, JSON-LD.
 
+- Etapa 5 (montador): `/montar` e `POST /api/cart/quote` (preço só do servidor, checagem de origem, limite de requisições).
+
 ## Medições (Lighthouse 12, mobile, local, mediana de 3, 2026-12-16)
 | Página | Performance | Acessibilidade | Boas práticas | SEO | LCP | CLS |
 |---|---|---|---|---|---|---|
@@ -21,10 +23,11 @@ JS por página: ~160 KB transferidos, quase todo do próprio Next/React; a meta 
 - Sabor inexistente mostra "não encontrado" com `noindex`, mas status HTTP 200 (streaming do Next).
 - Sem endereço, telefone e mapa: o projeto é fictício.
 - Calabresa, Muçarela e Chocolate sem foto.
+- Sem proxy confiável, o limite de requisições é global por rota.
 - Destaques da home são os primeiros sabores com foto; a escolha pelo admin entra na etapa 8.
 
 ## Próximo
-- Etapa 5: montador de pizza e `POST /api/cart/quote`.
+- Etapa 6: carrinho, checkout, pedido e acompanhamento. O botão de adicionar ao carrinho e o envio da observação entram aqui.
 
 ## Ambiente
 - Usar pnpm 10 (`npm i -g pnpm@10`).

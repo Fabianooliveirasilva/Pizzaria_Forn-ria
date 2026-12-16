@@ -16,10 +16,11 @@ export function PizzaDisc({
   animate?: boolean;
 }) {
   const count = flavors.length;
-  const label = count === 1 ? `Pizza de ${flavors[0]!.name}` : `Pizza dividida: ${flavors.map((f) => f.name).join(", ")}`;
+  const label = count === 0 ? "Pizza ainda sem sabores" : count === 1 ? `Pizza de ${flavors[0]!.name}` : `Pizza dividida: ${flavors.map((f) => f.name).join(", ")}`;
 
   return (
     <div role="img" aria-label={label} className="relative aspect-square w-full overflow-hidden rounded-full bg-massa">
+      {count === 0 && <NoPhoto />}
       {flavors.map((flavor, index) => (
         <div key={`${index}-${flavor.id}`} className={animate ? "disc-slice absolute inset-0" : "absolute inset-0"} style={{ clipPath: slicePath(index, count) }}>
           {flavor.imageUrl ? (

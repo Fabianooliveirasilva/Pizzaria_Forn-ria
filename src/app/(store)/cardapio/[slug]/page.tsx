@@ -43,7 +43,16 @@ async function FlavorContent({ params }: Pick<Props, "params">) {
         </Link>
         <h1 className="mt-4 font-display text-5xl font-medium italic sm:text-6xl">{flavor.name}</h1>
         <p className="mt-4 max-w-md text-lg leading-relaxed text-cinza">{flavor.ingredients}</p>
-        {!flavor.available && <p className="mt-4 font-semibold text-ouro">Indisponível no momento</p>}
+        {flavor.available ? (
+          <Link
+            href={`/montar?sabor=${flavor.slug}`}
+            className="mt-6 inline-flex min-h-12 items-center rounded-full bg-farinha px-7 font-semibold text-preto hover:bg-salvia"
+          >
+            Montar com este sabor
+          </Link>
+        ) : (
+          <p className="mt-4 font-semibold text-ouro">Indisponível no momento</p>
+        )}
         <table className="mt-8 w-full max-w-md text-left">
           <caption className="sr-only">Preço da pizza inteira de {flavor.name} por tamanho</caption>
           <thead>

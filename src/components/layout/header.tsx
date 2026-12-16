@@ -10,9 +10,10 @@ export function Header() {
           Fornéria
         </Link>
         <div className="flex flex-wrap items-center gap-x-8">
-          <nav aria-label="Principal" className="flex gap-6 text-sm">
+          <nav aria-label="Principal" className="flex flex-wrap gap-x-5 text-sm sm:gap-x-6">
             {[
               ["/cardapio", "Cardápio"],
+              ["/montar", "Monte a sua"],
               ["/#tamanhos", "Tamanhos"],
               ["/#informacoes", "Horários"],
             ].map(([href, label]) => (
