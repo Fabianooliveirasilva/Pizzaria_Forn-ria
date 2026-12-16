@@ -30,3 +30,20 @@ test("não há rolagem horizontal no celular", async ({ page }) => {
   await page.goto("/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test("o vídeo pode ser pausado e reproduzido pelo visitante", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("video").scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: "Pausar vídeo" }).click();
+  await expect.poll(() => page.locator("video").evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  await page.getByRole("button", { name: "Reproduzir vídeo" }).click();
+  await expect.poll(() => page.locator("video").evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
+});
+
+test("com movimento reduzido o vídeo não toca sozinho", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.locator("video").scrollIntoViewIfNeeded();
+  await expect(page.getByRole("button", { name: "Reproduzir vídeo" })).toBeVisible();
+  expect(await page.locator("video").evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+});

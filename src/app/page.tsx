@@ -1,5 +1,6 @@
 import { HeroBuilder } from "@/components/home/hero-builder";
-import { Flavors, Oven, Sizes } from "@/components/home/sections";
+import { Flavors, Sizes } from "@/components/home/sections";
+import { VideoSection } from "@/components/home/video-section";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 
@@ -11,7 +12,7 @@ export default function Home() {
         <HeroBuilder />
         <Flavors />
         <Sizes />
-        <Oven />
+        <VideoSection />
       </main>
       <Footer />
     </>

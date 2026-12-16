@@ -5,28 +5,27 @@
   --color-salvia: #c3d3c6;
   --color-farinha: #f3f5f1;
   --color-carvao: #17201c;
-  --color-grafite: #4f5b55;
+  --color-cinza: #b4bbb6;
+  --color-preto: #0e0e0d;
+  --color-brasa: #dd4a33;
   --color-pomodoro: #b92d1d;
   --color-ouro: #e9b44c;
 }
 
 @theme inline {
   --font-display: var(--font-bodoni), Georgia, serif;
+  --font-marca: var(--font-great-vibes), cursive;
   --font-sans: var(--font-instrument), system-ui, sans-serif;
 }
 
 body {
-  background: var(--color-farinha);
-  color: var(--color-carvao);
+  background: var(--color-preto);
+  color: var(--color-farinha);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-pomodoro);
+  outline: 3px solid var(--color-ouro);
   outline-offset: 3px;
-}
-
-:is(.bg-verde, .bg-carvao) :focus-visible {
-  outline-color: var(--color-ouro);
 }
 
 @media (prefers-reduced-motion: no-preference) {

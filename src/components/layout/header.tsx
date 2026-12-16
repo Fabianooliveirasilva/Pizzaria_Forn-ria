@@ -4,7 +4,7 @@ export function Header() {
   return (
     <header className="bg-verde text-farinha">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-1 border-b border-farinha/20 px-5 py-3">
-        <Link href="/" className="font-display text-3xl font-semibold italic">
+        <Link href="/" className="font-marca text-6xl leading-tight sm:text-7xl">
           Fornéria
         </Link>
         <nav aria-label="Principal" className="flex gap-6 text-sm">

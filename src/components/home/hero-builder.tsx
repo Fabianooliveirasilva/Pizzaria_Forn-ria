@@ -20,7 +20,7 @@ export function HeroBuilder() {
             Massa de fermentação longa e forno a lenha, no jeito italiano, em São José dos Campos.
           </p>
         </div>
-        <figure className="hero-disc mx-auto w-full max-w-[min(34rem,calc(100svh-13rem))] min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <figure className="hero-disc mx-auto w-full max-w-[min(34rem,calc(100svh-15rem))] min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <div className="rounded-full bg-farinha p-2 sm:p-3">
             <PizzaDisc flavors={whole ? [left] : [left, right]} sizes="(min-width: 1024px) 40rem, 92vw" priority />
           </div>
