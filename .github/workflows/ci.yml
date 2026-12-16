@@ -12,6 +12,16 @@ jobs:
     name: Lint, types, unit tests, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: forneria, POSTGRES_PASSWORD: forneria_ci, POSTGRES_DB: forneria }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U forneria" --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://forneria:forneria_ci@localhost:5432/forneria
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -21,6 +31,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm test:integration
+      - run: pnpm db:deploy && pnpm db:seed
       - run: pnpm build
       - run: pnpm audit --prod --audit-level=high
       - run: pnpm exec playwright install --with-deps chromium

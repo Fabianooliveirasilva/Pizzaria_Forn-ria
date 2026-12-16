@@ -1,0 +1,290 @@
+// Dinheiro sempre em centavos (Int). Datas em UTC.
+// Contas, endereços, pagamentos e webhooks entram nas migrations das etapas 7 e 9.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PricingMode {
+  AVERAGE
+  HIGHEST
+}
+
+enum CouponType {
+  PERCENT
+  FIXED
+}
+
+enum Fulfillment {
+  DELIVERY
+  PICKUP
+}
+
+enum PaymentMethod {
+  PIX
+  CARD_ONLINE
+  CARD_ON_DELIVERY
+  CASH
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum OrderStatus {
+  RECEIVED
+  PREPARING
+  IN_OVEN
+  OUT_FOR_DELIVERY
+  READY_FOR_PICKUP
+  DELIVERED
+  CANCELED
+}
+
+enum ItemKind {
+  PIZZA
+  PRODUCT
+}
+
+model PizzaSize {
+  id          String       @id @default(cuid())
+  name        String       @unique @db.VarChar(40)
+  diameterCm  Int
+  slices      Int
+  maxFlavors  Int
+  active      Boolean      @default(true)
+  sortOrder   Int          @default(0)
+  flavorPrices FlavorPrice[]
+  crustPrices  CrustPrice[]
+}
+
+model FlavorGroup {
+  id        String   @id @default(cuid())
+  name      String   @unique @db.VarChar(40)
+  sortOrder Int      @default(0)
+  flavors   Flavor[]
+}
+
+model Flavor {
+  id          String        @id @default(cuid())
+  slug        String        @unique @db.VarChar(80)
+  name        String        @db.VarChar(80)
+  ingredients String        @db.VarChar(300)
+  imageUrl    String?       @db.VarChar(300)
+  groupId     String
+  group       FlavorGroup   @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  isAvailable Boolean       @default(true)
+  sortOrder   Int           @default(0)
+  deletedAt   DateTime?
+  prices      FlavorPrice[]
+  orderItems  OrderItemFlavor[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([groupId, deletedAt])
+}
+
+model FlavorPrice {
+  flavorId   String
+  flavor     Flavor    @relation(fields: [flavorId], references: [id], onDelete: Cascade)
+  sizeId     String
+  size       PizzaSize @relation(fields: [sizeId], references: [id], onDelete: Cascade)
+  priceCents Int
+
+  @@id([flavorId, sizeId])
+}
+
+model Crust {
+  id        String       @id @default(cuid())
+  name      String       @unique @db.VarChar(40)
+  active    Boolean      @default(true)
+  sortOrder Int          @default(0)
+  prices    CrustPrice[]
+}
+
+model CrustPrice {
+  crustId    String
+  crust      Crust     @relation(fields: [crustId], references: [id], onDelete: Cascade)
+  sizeId     String
+  size       PizzaSize @relation(fields: [sizeId], references: [id], onDelete: Cascade)
+  priceCents Int
+
+  @@id([crustId, sizeId])
+}
+
+model Dough {
+  id        String  @id @default(cuid())
+  name      String  @unique @db.VarChar(40)
+  active    Boolean @default(true)
+  sortOrder Int     @default(0)
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  slug      String    @unique @db.VarChar(60)
+  name      String    @db.VarChar(60)
+  sortOrder Int       @default(0)
+  active    Boolean   @default(true)
+  products  Product[]
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  slug        String      @unique @db.VarChar(80)
+  name        String      @db.VarChar(80)
+  description String      @db.VarChar(300)
+  priceCents  Int
+  imageUrl    String?     @db.VarChar(300)
+  categoryId  String
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  isAvailable Boolean     @default(true)
+  sortOrder   Int         @default(0)
+  deletedAt   DateTime?
+  orderItems  OrderItem[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([categoryId, deletedAt])
+}
+
+model DeliveryZone {
+  id            String   @id @default(cuid())
+  name          String   @unique @db.VarChar(60)
+  neighborhoods String[]
+  feeCents      Int
+  etaMinutes    Int
+  active        Boolean  @default(true)
+  orders        Order[]
+}
+
+model Coupon {
+  id            String        @id @default(cuid())
+  code          String        @unique @db.VarChar(30)
+  description   String        @db.VarChar(140)
+  type          CouponType
+  value         Int
+  minOrderCents Int           @default(0)
+  maxUses       Int?
+  usesCount     Int           @default(0)
+  startsAt      DateTime?
+  expiresAt     DateTime?
+  active        Boolean       @default(true)
+  isPublic      Boolean       @default(false)
+  usages        CouponUsage[]
+  orders        Order[]
+}
+
+/// Linha única (id = 1).
+model StoreSettings {
+  id            Int         @id @default(1)
+  name          String      @db.VarChar(60)
+  city          String      @db.VarChar(80)
+  /// [{ day: 0-6, open: "HH:MM", close: "HH:MM" }] em America/Sao_Paulo
+  openingHours  Json
+  acceptsOrders Boolean     @default(true)
+  minOrderCents Int
+  prepMinutes   Int
+  pricingMode   PricingMode @default(AVERAGE)
+  updatedAt     DateTime    @updatedAt
+}
+
+model Order {
+  id               String             @id @default(cuid())
+  number           Int                @unique @default(autoincrement())
+  trackingToken    String             @unique @db.VarChar(64)
+  customerName     String             @db.VarChar(80)
+  customerPhone    String             @db.VarChar(20)
+  fulfillment      Fulfillment
+  street           String?            @db.VarChar(120)
+  addressNumber    String?            @db.VarChar(20)
+  complement       String?            @db.VarChar(80)
+  neighborhood     String?            @db.VarChar(80)
+  cep              String?            @db.VarChar(9)
+  reference        String?            @db.VarChar(120)
+  deliveryZoneId   String?
+  deliveryZone     DeliveryZone?      @relation(fields: [deliveryZoneId], references: [id], onDelete: SetNull)
+  status           OrderStatus        @default(RECEIVED)
+  paymentMethod    PaymentMethod
+  paymentStatus    PaymentStatus      @default(PENDING)
+  changeForCents   Int?
+  subtotalCents    Int
+  discountCents    Int                @default(0)
+  deliveryFeeCents Int                @default(0)
+  totalCents       Int
+  couponId         String?
+  coupon           Coupon?            @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  notes            String?            @db.VarChar(300)
+  cancelReason     String?            @db.VarChar(200)
+  items            OrderItem[]
+  events           OrderStatusEvent[]
+  couponUsage      CouponUsage?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+/// Nomes e preços são cópias do momento da compra: editar o cardápio não altera pedidos.
+model OrderItem {
+  id              String            @id @default(cuid())
+  orderId         String
+  order           Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind            ItemKind
+  name            String            @db.VarChar(120)
+  productId       String?
+  product         Product?          @relation(fields: [productId], references: [id], onDelete: Restrict)
+  sizeName        String?           @db.VarChar(40)
+  doughName       String?           @db.VarChar(40)
+  crustName       String?           @db.VarChar(40)
+  crustPriceCents Int               @default(0)
+  unitPriceCents  Int
+  quantity        Int
+  lineTotalCents  Int
+  notes           String?           @db.VarChar(140)
+  flavors         OrderItemFlavor[]
+
+  @@index([orderId])
+}
+
+/// Frações são sempre iguais: cada linha vale 1/(total de sabores do item).
+model OrderItemFlavor {
+  orderItemId String
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  position    Int
+  flavorId    String
+  flavor      Flavor    @relation(fields: [flavorId], references: [id], onDelete: Restrict)
+  flavorName  String    @db.VarChar(80)
+  priceCents  Int
+
+  @@id([orderItemId, position])
+}
+
+model OrderStatusEvent {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus
+  note      String?     @db.VarChar(200)
+  createdAt DateTime    @default(now())
+
+  @@index([orderId])
+}
+
+model CouponUsage {
+  orderId   String   @id
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  couponId  String
+  coupon    Coupon   @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([couponId])
+}

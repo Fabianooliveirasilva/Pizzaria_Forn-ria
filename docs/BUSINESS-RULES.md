@@ -18,6 +18,7 @@ Fornéria, estilo italiano, São José dos Campos (SP).
 - **Preço multissabor: média** dos sabores no tamanho escolhido, arredondada ao centavo (metade para cima).
   Configurável para "maior valor". Padrão é a média porque o Procon-AM considera abusivo cobrar pelo mais caro.
 - Preço por sabor e tamanho (o seed usa três faixas: tradicionais, especiais, doces).
+  Exemplos (broto, média, grande, família): tradicionais 32, 46, 58, 72; especiais 38, 56, 69, 86; doces 34, 48, 60, 74 reais. Bordas 6, 8, 10, 12.
 - Doce e salgada podem ser combinadas.
 - Massa: tradicional ou fina, sem acréscimo.
 - Borda recheada (catupiry, cheddar, chocolate): preço por tamanho.

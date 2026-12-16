@@ -57,3 +57,12 @@ for (const [motion, expected] of [["no-preference", "slice-in"], ["reduce", "non
     await expect(slice).toHaveCSS("animation-name", expected);
   });
 }
+
+test("a API do cardápio responde com o catálogo do banco, sem cache", async ({ request }) => {
+  const response = await request.get("/api/menu");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toBe("no-store");
+  const menu = await response.json();
+  expect(menu.sizes.map((s: { name: string }) => s.name)).toEqual(["Broto", "Média", "Grande", "Família"]);
+  expect(menu.flavors.length).toBeGreaterThanOrEqual(7);
+});
