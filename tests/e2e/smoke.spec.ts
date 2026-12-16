@@ -1,9 +1,32 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("a página inicial responde em português com o nome da marca", async ({ page }) => {
+test("a página inicial responde em português, sem violações de acessibilidade", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
-  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Fornéria");
   expect(response?.headers()["x-powered-by"]).toBeUndefined();
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+});
+
+test("escolher as metades atualiza o disco, inclusive pelo teclado", async ({ page }) => {
+  await page.goto("/");
+  const right = page.getByRole("group", { name: "Metade direita" });
+  await right.getByText("Funghi e linguiça").click();
+  await expect(page.getByRole("img", { name: "Pizza dividida: Margherita, Funghi e linguiça" })).toBeVisible();
+
+  await right.getByRole("radio", { name: "Funghi e linguiça" }).press("ArrowLeft");
+  await expect(page.getByText("Meio margherita, meio parma e rúcula")).toBeVisible();
+
+  await right.getByText("Margherita").click();
+  await expect(page.getByText("Margherita inteira")).toBeVisible();
+});
+
+test("não há rolagem horizontal no celular", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });

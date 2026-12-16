@@ -1,3 +1,19 @@
+import { HeroBuilder } from "@/components/home/hero-builder";
+import { Flavors, Oven, Sizes } from "@/components/home/sections";
+import { Footer } from "@/components/layout/footer";
+import { Header } from "@/components/layout/header";
+
 export default function Home() {
-  return <main><h1>Fornéria</h1></main>;
+  return (
+    <>
+      <Header />
+      <main>
+        <HeroBuilder />
+        <Flavors />
+        <Sizes />
+        <Oven />
+      </main>
+      <Footer />
+    </>
+  );
 }
