@@ -10,6 +10,6 @@
 - Etapa 4 (vitrine): a home passa a ler o banco (`src/lib/preview-data.ts` e créditos saem do estático), cardápio, horário real, SEO.
 
 ## Pendências
-- CI ainda não executado: falta o repositório remoto.
+- CI verde no GitHub (commit 5df4093, etapa 3).
 - Calabresa, Muçarela e Chocolate sem foto no banco.
 - Usar pnpm 10 (`npm i -g pnpm@10`).
