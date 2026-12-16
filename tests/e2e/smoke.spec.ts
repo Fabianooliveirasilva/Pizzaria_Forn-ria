@@ -47,3 +47,13 @@ test("com movimento reduzido o vídeo não toca sozinho", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Reproduzir vídeo" })).toBeVisible();
   expect(await page.locator("video").evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
 });
+
+for (const [motion, expected] of [["no-preference", "slice-in"], ["reduce", "none"]] as const) {
+  test(`troca de sabor com movimento "${motion}" usa a animação "${expected}"`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.goto("/");
+    await page.getByRole("group", { name: "Metade direita" }).getByText("Funghi e linguiça").click();
+    const slice = page.getByRole("img", { name: "Pizza dividida: Margherita, Funghi e linguiça" }).locator("div").nth(1);
+    await expect(slice).toHaveCSS("animation-name", expected);
+  });
+}

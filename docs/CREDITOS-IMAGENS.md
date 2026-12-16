@@ -1,6 +1,6 @@
 # Créditos das imagens (`public/images/`)
 
-Fotos obtidas via Openverse, recortadas e redimensionadas.
+Fotos obtidas via Openverse, recortadas, redimensionadas e com luz e cor ajustadas.
 
 | Arquivo | Autor | Licença | Origem |
 |---|---|---|---|

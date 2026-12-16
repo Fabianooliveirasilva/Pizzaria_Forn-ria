@@ -3,14 +3,25 @@ import Image from "next/image";
 export type DiscFlavor = { id: string; name: string };
 
 /** Disco da pizza visto de cima, com uma fatia por sabor (frações iguais, 1 a 4). */
-export function PizzaDisc({ flavors, sizes, priority }: { flavors: readonly DiscFlavor[]; sizes: string; priority?: boolean }) {
+export function PizzaDisc({
+  flavors,
+  sizes,
+  priority,
+  animate,
+}: {
+  flavors: readonly DiscFlavor[];
+  sizes: string;
+  priority?: boolean;
+  /** Sabores que entrarem a partir de agora chegam girando. */
+  animate?: boolean;
+}) {
   const count = flavors.length;
   const label = count === 1 ? `Pizza de ${flavors[0]!.name}` : `Pizza dividida: ${flavors.map((f) => f.name).join(", ")}`;
 
   return (
-    <div role="img" aria-label={label} className="relative aspect-square w-full overflow-hidden rounded-full bg-carvao">
+    <div role="img" aria-label={label} className="relative aspect-square w-full overflow-hidden rounded-full bg-massa">
       {flavors.map((flavor, index) => (
-        <div key={`${index}-${flavor.id}`} className="disc-slice absolute inset-0" style={{ clipPath: slicePath(index, count) }}>
+        <div key={`${index}-${flavor.id}`} className={animate ? "disc-slice absolute inset-0" : "absolute inset-0"} style={{ clipPath: slicePath(index, count) }}>
           <Image src={`/images/sabores/${flavor.id}.webp`} alt="" fill sizes={sizes} priority={priority} className="object-cover" />
         </div>
       ))}

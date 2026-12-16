@@ -7,7 +7,15 @@ import { previewFlavors, type PreviewFlavor } from "@/lib/preview-data";
 export function HeroBuilder() {
   const [left, setLeft] = useState<PreviewFlavor>(previewFlavors[0]);
   const [right, setRight] = useState<PreviewFlavor>(previewFlavors[1]);
+  const [changed, setChanged] = useState(false);
   const whole = left.id === right.id;
+
+  function pick(set: (flavor: PreviewFlavor) => void) {
+    return (flavor: PreviewFlavor) => {
+      setChanged(true);
+      set(flavor);
+    };
+  }
 
   return (
     <section className="overflow-hidden bg-verde text-farinha">
@@ -22,15 +30,15 @@ export function HeroBuilder() {
         </div>
         <figure className="hero-disc mx-auto w-full max-w-[min(34rem,calc(100svh-15rem))] min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <div className="rounded-full bg-farinha p-2 sm:p-3">
-            <PizzaDisc flavors={whole ? [left] : [left, right]} sizes="(min-width: 1024px) 40rem, 92vw" priority />
+            <PizzaDisc flavors={whole ? [left] : [left, right]} sizes="(min-width: 1024px) 40rem, 92vw" priority animate={changed} />
           </div>
           <figcaption aria-live="polite" className="mt-5 text-center font-display text-2xl italic">
             {whole ? `${left.name} inteira` : `Meio ${left.name.toLowerCase()}, meio ${right.name.toLowerCase()}`}
           </figcaption>
         </figure>
         <div className="grid max-w-md gap-5 lg:self-start">
-          <HalfPicker legend="Metade esquerda" name="left" value={left.id} onChange={setLeft} />
-          <HalfPicker legend="Metade direita" name="right" value={right.id} onChange={setRight} />
+          <HalfPicker legend="Metade esquerda" name="left" value={left.id} onChange={pick(setLeft)} />
+          <HalfPicker legend="Metade direita" name="right" value={right.id} onChange={pick(setRight)} />
         </div>
       </div>
     </section>
