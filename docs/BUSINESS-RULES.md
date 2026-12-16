@@ -1,0 +1,35 @@
+# Regras comerciais — Fornéria
+
+Decididas em 2026-12-16: "usar como referência o mais usado nas pizzarias do Brasil".
+São valores iniciais de um projeto de portfólio; tamanhos, preços, sabores, bordas e massas são editáveis no admin.
+
+## Marca
+Fornéria, estilo italiano, São José dos Campos (SP).
+
+## Pizzas
+| Tamanho | Diâmetro | Fatias | Máx. de sabores |
+|---|---|---|---|
+| Broto | 25 cm | 4 | 1 |
+| Média | 30 cm | 6 | 2 |
+| Grande | 35 cm | 8 | 3 |
+| Família | 40 cm | 12 | 4 |
+
+- Frações sempre iguais (½, ⅓, ¼); sabores sem repetição.
+- **Preço multissabor: média** dos sabores no tamanho escolhido, arredondada ao centavo (metade para cima).
+  Configurável para "maior valor". Padrão é a média porque o Procon-AM considera abusivo cobrar pelo mais caro.
+- Preço por sabor e tamanho (o seed usa três faixas: tradicionais, especiais, doces).
+- Doce e salgada podem ser combinadas.
+- Massa: tradicional ou fina, sem acréscimo.
+- Borda recheada (catupiry, cheddar, chocolate): preço por tamanho.
+- Sem remoção de ingredientes nem adicionais na v1.
+
+## Outros itens
+Bebidas e sobremesas como produtos simples. Sem combos.
+
+## Operação
+Entrega (taxa e pedido mínimo por zona/loja) e retirada (sem mínimo). Pagamento na entrega: dinheiro (com troco) ou cartão.
+Online (Pix/cartão via Mercado Pago): sem credenciais; estrutura testada contra mock e oculta sem token.
+
+## Fontes
+- Tamanhos: https://valorfinal.com.br/guia/tamanhos-de-pizza-quantas-fatias
+- Meio a meio: https://redeondadigital.com.br/amazonas/procon-am-alerta-para-regras-de-cobranca-da-pizza-de-dois-sabores
