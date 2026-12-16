@@ -6,10 +6,25 @@
 - Etapa 2 (visual da home): aprovada. Os primitivos (botão, campo, diálogo, toast, skeleton) serão criados quando as telas os usarem.
 - Etapa 3 (dados e regras): schema, migration, seed, preço de pizza/itens/cupom/totais, `GET /api/menu`.
 
-## Próximo
-- Etapa 4 (vitrine): a home passa a ler o banco (`src/lib/preview-data.ts` e créditos saem do estático), cardápio, horário real, SEO.
+- Etapa 4 (vitrine): home e cardápio lendo o banco, página por sabor, aberto/fechado, entrega e horários, cupons públicos, sitemap, robots, JSON-LD.
 
-## Pendências
-- CI verde no GitHub (commit 5df4093, etapa 3).
-- Calabresa, Muçarela e Chocolate sem foto no banco.
+## Medições (Lighthouse 12, mobile, local, mediana de 3, 2026-12-16)
+| Página | Performance | Acessibilidade | Boas práticas | SEO | LCP | CLS |
+|---|---|---|---|---|---|---|
+| Home | 87 | 100 | 100 | 100 | 4,1 s | 0,000 |
+| Cardápio | 99 | 100 | 100 | 100 | 2,3 s | 0,000 |
+
+Abaixo da meta (tratar na etapa 12): Performance e LCP da home (fotos da abertura, 4 fontes, conteúdo em streaming).
+JS por página: ~160 KB transferidos, quase todo do próprio Next/React; a meta de 120 KB não é realista para esta stack.
+
+## Limitações conhecidas
+- Sabor inexistente mostra "não encontrado" com `noindex`, mas status HTTP 200 (streaming do Next).
+- Sem endereço, telefone e mapa: o projeto é fictício.
+- Calabresa, Muçarela e Chocolate sem foto.
+- Destaques da home são os primeiros sabores com foto; a escolha pelo admin entra na etapa 8.
+
+## Próximo
+- Etapa 5: montador de pizza e `POST /api/cart/quote`.
+
+## Ambiente
 - Usar pnpm 10 (`npm i -g pnpm@10`).

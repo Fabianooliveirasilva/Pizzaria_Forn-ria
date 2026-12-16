@@ -1,17 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { PizzaDisc } from "@/components/builder/pizza-disc";
-import { previewFlavors, type PreviewFlavor } from "@/lib/preview-data";
+import { HeroCopy, heroGrid } from "./hero-copy";
+import type { MenuFlavor } from "@/server/storefront";
 
-export function HeroBuilder() {
-  const [left, setLeft] = useState<PreviewFlavor>(previewFlavors[0]);
-  const [right, setRight] = useState<PreviewFlavor>(previewFlavors[1]);
+type Flavor = Pick<MenuFlavor, "id" | "name" | "imageUrl">;
+
+export function HeroBuilder({ flavors }: { flavors: [Flavor, Flavor, ...Flavor[]] }) {
+  const [left, setLeft] = useState<Flavor>(flavors[0]);
+  const [right, setRight] = useState<Flavor>(flavors[1]);
   const [changed, setChanged] = useState(false);
   const whole = left.id === right.id;
 
-  function pick(set: (flavor: PreviewFlavor) => void) {
-    return (flavor: PreviewFlavor) => {
+  function pick(set: (flavor: Flavor) => void) {
+    return (flavor: Flavor) => {
       setChanged(true);
       set(flavor);
     };
@@ -19,15 +23,8 @@ export function HeroBuilder() {
 
   return (
     <section className="overflow-hidden bg-verde text-farinha">
-      <div className="mx-auto grid max-w-7xl items-center gap-x-12 gap-y-8 px-5 py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-[auto_auto] lg:py-10">
-        <div className="lg:self-end">
-          <h1 className="font-display text-[clamp(2.75rem,5vw,4.25rem)] leading-none font-medium text-balance">
-            Duas vontades cabem numa pizza.
-          </h1>
-          <p className="mt-4 max-w-md text-lg leading-relaxed text-salvia">
-            Massa de fermentação longa e forno a lenha, no jeito italiano, em São José dos Campos.
-          </p>
-        </div>
+      <div className={heroGrid}>
+        <HeroCopy />
         <figure className="hero-disc mx-auto w-full max-w-[min(34rem,calc(100svh-15rem))] min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <div className="rounded-full bg-farinha p-2 sm:p-3">
             <PizzaDisc flavors={whole ? [left] : [left, right]} sizes="(min-width: 1024px) 40rem, 92vw" priority animate={changed} />
@@ -37,20 +34,38 @@ export function HeroBuilder() {
           </figcaption>
         </figure>
         <div className="grid max-w-md gap-5 lg:self-start">
-          <HalfPicker legend="Metade esquerda" name="left" value={left.id} onChange={pick(setLeft)} />
-          <HalfPicker legend="Metade direita" name="right" value={right.id} onChange={pick(setRight)} />
+          <HalfPicker flavors={flavors} legend="Metade esquerda" name="left" value={left.id} onChange={pick(setLeft)} />
+          <HalfPicker flavors={flavors} legend="Metade direita" name="right" value={right.id} onChange={pick(setRight)} />
+          <Link
+            href="/cardapio"
+            className="mt-1 flex min-h-12 w-fit items-center rounded-full bg-farinha px-7 font-semibold text-verde hover:bg-salvia"
+          >
+            Ver cardápio
+          </Link>
         </div>
       </div>
     </section>
   );
 }
 
-function HalfPicker({ legend, name, value, onChange }: { legend: string; name: string; value: string; onChange: (f: PreviewFlavor) => void }) {
+function HalfPicker({
+  flavors,
+  legend,
+  name,
+  value,
+  onChange,
+}: {
+  flavors: Flavor[];
+  legend: string;
+  name: string;
+  value: string;
+  onChange: (flavor: Flavor) => void;
+}) {
   return (
     <fieldset>
       <legend className="mb-2 font-semibold">{legend}</legend>
       <div className="flex flex-wrap gap-2">
-        {previewFlavors.map((flavor) => (
+        {flavors.map((flavor) => (
           <label
             key={flavor.id}
             className="flex min-h-11 cursor-pointer items-center rounded-full border border-farinha/35 px-4 text-sm transition-colors hover:border-farinha has-checked:border-farinha has-checked:bg-farinha has-checked:text-verde has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ouro"

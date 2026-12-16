@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { getStore } from "@/server/storefront";
 
 export function Header() {
   return (
@@ -7,18 +9,36 @@ export function Header() {
         <Link href="/" className="font-marca text-6xl leading-tight sm:text-7xl">
           Fornéria
         </Link>
-        <nav aria-label="Principal" className="flex gap-6 text-sm">
-          {[
-            ["#sabores", "Sabores"],
-            ["#tamanhos", "Tamanhos"],
-            ["#forno", "O forno"],
-          ].map(([href, label]) => (
-            <a key={href} href={href} className="flex min-h-11 items-center underline-offset-8 hover:underline">
-              {label}
-            </a>
-          ))}
-        </nav>
+        <div className="flex flex-wrap items-center gap-x-8">
+          <nav aria-label="Principal" className="flex gap-6 text-sm">
+            {[
+              ["/cardapio", "Cardápio"],
+              ["/#tamanhos", "Tamanhos"],
+              ["/#informacoes", "Horários"],
+            ].map(([href, label]) => (
+              <Link key={href} href={href!} className="flex min-h-11 items-center underline-offset-8 hover:underline">
+                {label}
+              </Link>
+            ))}
+          </nav>
+          {/* altura reservada: o status chega depois sem empurrar a página */}
+          <div className="flex min-h-6 w-full items-center text-sm lg:w-56 lg:justify-end">
+            <Suspense fallback={null}>
+              <Status />
+            </Suspense>
+          </div>
+        </div>
       </div>
     </header>
+  );
+}
+
+async function Status() {
+  const { status } = await getStore();
+  return (
+    <p className="flex items-center gap-2">
+      <span aria-hidden className={`size-2 rounded-full ${status.open ? "bg-ouro" : "bg-brasa"}`} />
+      {status.label}
+    </p>
   );
 }

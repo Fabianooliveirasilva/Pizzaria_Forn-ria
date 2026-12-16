@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-export type DiscFlavor = { id: string; name: string };
+export type DiscFlavor = { id: string; name: string; imageUrl: string | null };
 
 /** Disco da pizza visto de cima, com uma fatia por sabor (frações iguais, 1 a 4). */
 export function PizzaDisc({
@@ -22,7 +22,20 @@ export function PizzaDisc({
     <div role="img" aria-label={label} className="relative aspect-square w-full overflow-hidden rounded-full bg-massa">
       {flavors.map((flavor, index) => (
         <div key={`${index}-${flavor.id}`} className={animate ? "disc-slice absolute inset-0" : "absolute inset-0"} style={{ clipPath: slicePath(index, count) }}>
-          <Image src={`/images/sabores/${flavor.id}.webp`} alt="" fill sizes={sizes} priority={priority} className="object-cover" />
+          {flavor.imageUrl ? (
+            <Image
+              src={flavor.imageUrl}
+              alt=""
+              fill
+              sizes={sizes}
+              quality={priority ? 60 : 75}
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
+              className="object-cover"
+            />
+          ) : (
+            <NoPhoto />
+          )}
         </div>
       ))}
       {count > 1 &&
@@ -48,4 +61,16 @@ function slicePath(index: number, count: number): string | undefined {
     points.push(`${(50 + 75 * Math.sin(angle)).toFixed(2)}% ${(50 - 75 * Math.cos(angle)).toFixed(2)}%`);
   }
   return `polygon(${points.join(",")})`;
+}
+
+/** Sabor ainda sem fotografia: massa desenhada, sem imitar uma foto. */
+function NoPhoto() {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden className="size-full bg-massa text-carvao/35">
+      <circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      {[0, 45, 90, 135].map((angle) => (
+        <line key={angle} x1="50" y1="7" x2="50" y2="93" stroke="currentColor" strokeWidth="0.8" transform={`rotate(${angle} 50 50)`} />
+      ))}
+    </svg>
+  );
 }
