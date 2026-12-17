@@ -77,7 +77,7 @@ export function PromoCarousel({ slides }: { slides: Slide[] }) {
               aria-label={`${index + 1} de ${count}: ${slide.title}`}
               aria-hidden={!active}
               inert={!active}
-              className="relative isolate flex min-h-[min(78svh,40rem)] w-full shrink-0 flex-col justify-end text-farinha"
+              className="relative isolate flex min-h-[min(70svh,36rem)] w-full shrink-0 flex-col justify-end text-farinha"
             >
               <Image src={slide.imageUrl} alt="" fill sizes="100vw" quality={70} className={`-z-10 object-cover transition-transform duration-[7000ms] ease-out ${active && !still ? "scale-105" : "scale-100"}`} />
               <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-preto via-preto/50 to-preto/10 md:bg-linear-to-r md:via-preto/40 md:to-preto/0" />

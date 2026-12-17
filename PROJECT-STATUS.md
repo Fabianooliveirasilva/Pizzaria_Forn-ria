@@ -21,6 +21,8 @@
 
 - Revisão da home (pedido do cliente): foto grande na abertura, vídeo logo abaixo, carrossel de promoções e combos, seção "Como nasce a sua pizza"; combos (montador, cardápio, painel); animação de montagem com ingredientes desenhados (montador, cardápio, página do sabor).
 
+- Ajuste: foto de abertura mais baixa, para o vídeo (que toca ao entrar na tela) e o carrossel aparecerem já na primeira tela.
+
 ## Medições (Lighthouse 12, mobile, local, mediana de 3, 2026-12-16, antes do cardápio ampliado)
 | Página | Performance | Acessibilidade | Boas práticas | SEO | LCP | CLS |
 |---|---|---|---|---|---|---|

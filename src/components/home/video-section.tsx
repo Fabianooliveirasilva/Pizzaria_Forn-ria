@@ -19,7 +19,7 @@ export function VideoSection() {
         if (entry?.isIntersecting && !pausedByUser.current) video.play().catch(() => {});
         else video.pause();
       },
-      { threshold: 0.35 },
+      { threshold: 0.2 },
     );
     observer.observe(video);
     return () => observer.disconnect();
@@ -51,8 +51,8 @@ export function VideoSection() {
         <source src="/videos/forno.mp4" type="video/mp4" />
       </video>
       <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-preto via-preto/65 to-preto/30" />
-      <div className="mx-auto flex min-h-[70svh] max-w-7xl flex-col justify-end px-5 py-14">
-        <h2 id="forno-titulo" className="max-w-[14ch] font-display text-[clamp(2.75rem,7vw,6rem)] leading-none font-medium">
+      <div className="mx-auto flex min-h-[min(60svh,34rem)] max-w-7xl flex-col justify-end px-5 py-14">
+        <h2 id="forno-titulo" className="max-w-[14ch] font-display text-[clamp(2.5rem,6vw,5rem)] leading-none font-medium">
           Primeiro o tempo, depois o fogo.
         </h2>
         <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
