@@ -17,7 +17,7 @@ import type { SavedAddress } from "@/server/addresses";
 
 type Account = { name: string; phone: string; addresses: SavedAddress[] };
 
-export function CheckoutForm({ neighborhoods, account }: { neighborhoods: string[]; account: Account | null }) {
+export function CheckoutForm({ neighborhoods, account, online }: { neighborhoods: string[]; account: Account | null; online: boolean }) {
   const router = useRouter();
   const { entries, ready } = useCart();
   const [couponDraft, setCouponDraft] = useState("");
@@ -177,10 +177,16 @@ export function CheckoutForm({ neighborhoods, account }: { neighborhoods: string
         )}
 
         <fieldset>
-          <legend className="mb-3 font-display text-3xl">Pagamento na {delivery ? "entrega" : "retirada"}</legend>
+          <legend className="mb-3 font-display text-3xl">Pagamento</legend>
           <div className="grid gap-3 sm:grid-cols-2">
-            <OptionCard type="radio" value="CARD_ON_DELIVERY" title="Cartão" {...register("paymentMethod")} />
-            <OptionCard type="radio" value="CASH" title="Dinheiro" {...register("paymentMethod")} />
+            {online && (
+              <>
+                <OptionCard type="radio" value="PIX" title="Pix pelo site" detail="Simulado, nada é cobrado" {...register("paymentMethod")} />
+                <OptionCard type="radio" value="CARD_ONLINE" title="Cartão pelo site" detail="Simulado, sem dados de cartão" {...register("paymentMethod")} />
+              </>
+            )}
+            <OptionCard type="radio" value="CARD_ON_DELIVERY" title={`Cartão na ${delivery ? "entrega" : "retirada"}`} {...register("paymentMethod")} />
+            <OptionCard type="radio" value="CASH" title={`Dinheiro na ${delivery ? "entrega" : "retirada"}`} {...register("paymentMethod")} />
           </div>
           {paymentMethod === "CASH" && (
             <div className="mt-4 max-w-xs">

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CheckoutForm } from "@/components/cart/checkout-form";
 import { PageTitle } from "@/components/layout/page-title";
+import { paymentSimulationEnabled } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { listAddresses } from "@/server/addresses";
 import { getSession } from "@/server/session";
@@ -46,7 +47,7 @@ async function Content() {
           para usar um endereço salvo e guardar o pedido no histórico. Também dá para pedir sem conta.
         </p>
       )}
-      <CheckoutForm neighborhoods={neighborhoods} account={account} />
+      <CheckoutForm neighborhoods={neighborhoods} account={account} online={paymentSimulationEnabled()} />
     </>
   );
 }

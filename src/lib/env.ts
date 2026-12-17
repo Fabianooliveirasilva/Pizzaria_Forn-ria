@@ -38,3 +38,6 @@ export function parseAuthEnv(source: Record<string, string | undefined>) {
   }
   return result.data;
 }
+
+/** Pagamento online é sempre simulado; desligado, o site oferece só o pagamento presencial. */
+export const paymentSimulationEnabled = (): boolean => process.env.PAYMENT_SIMULATION === "true";

@@ -19,6 +19,7 @@ export default defineConfig({
       BETTER_AUTH_URL: "http://localhost:3100",
       // cada teste de conta usa um IP próprio para não esbarrar no limite dos outros
       TRUST_PROXY: "true",
+      PAYMENT_SIMULATION: "true",
     },
     url: "http://localhost:3100",
     reuseExistingServer: false,

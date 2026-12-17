@@ -90,7 +90,7 @@ test("retirada com troco, e o carrinho sobrevive a recarregar a página", async 
   await page.goto("/checkout");
   await page.getByRole("radio", { name: /^Retirada/ }).check();
   await fillCustomer(page);
-  await page.getByRole("radio", { name: "Dinheiro" }).check();
+  await page.getByRole("radio", { name: /^Dinheiro/ }).check();
   await page.getByLabel(/Troco para quanto/).fill("100");
   await expect(page.getByRole("region", { name: "Resumo do pedido" })).toContainText(/Total\s*R\$\s63,50/);
   await page.getByRole("button", { name: "Confirmar pedido" }).click();

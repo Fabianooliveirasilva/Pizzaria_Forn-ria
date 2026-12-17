@@ -14,13 +14,21 @@ export const groups = [
 ];
 
 export const flavors = [
-  { slug: "margherita", group: "Tradicionais", name: "Margherita", ingredients: "Molho de tomate, muçarela fresca e manjericão.", image: "margherita" },
-  { slug: "calabresa", group: "Tradicionais", name: "Calabresa", ingredients: "Molho de tomate, muçarela, calabresa, cebola e azeitona.", image: null },
-  { slug: "mucarela", group: "Tradicionais", name: "Muçarela", ingredients: "Molho de tomate, muçarela e orégano.", image: null },
-  { slug: "bacon-cebola-roxa", group: "Tradicionais", name: "Bacon e cebola roxa", ingredients: "Molho de tomate, muçarela, bacon, cebola roxa e azeitona.", image: "bacon-cebola" },
-  { slug: "parma-rucula", group: "Especiais", name: "Parma e rúcula", ingredients: "Presunto de Parma, rúcula, tomate-cereja e lascas de parmesão.", image: "parma-rucula" },
-  { slug: "funghi-linguica", group: "Especiais", name: "Funghi e linguiça", ingredients: "Molho branco, muçarela, cogumelos e linguiça artesanal.", image: "funghi" },
-  { slug: "chocolate", group: "Doces", name: "Chocolate", ingredients: "Chocolate ao leite sobre massa assada.", image: null },
+  { slug: "margherita", group: "Tradicionais", name: "Margherita", ingredients: "Molho de tomate, muçarela fresca e manjericão.", image: "margherita", featured: true },
+  { slug: "calabresa", group: "Tradicionais", name: "Calabresa", ingredients: "Molho de tomate, muçarela, calabresa, cebola e azeitona.", image: "calabresa" },
+  { slug: "mucarela", group: "Tradicionais", name: "Muçarela", ingredients: "Molho de tomate, muçarela e orégano.", image: "mucarela" },
+  { slug: "bacon-cebola-roxa", group: "Tradicionais", name: "Bacon e cebola roxa", ingredients: "Molho de tomate, muçarela, bacon, cebola roxa e azeitona.", image: "bacon-cebola", featured: true },
+  { slug: "parma-rucula", group: "Especiais", name: "Parma e rúcula", ingredients: "Presunto de Parma, rúcula, tomate-cereja e lascas de parmesão.", image: "parma-rucula", featured: true },
+  { slug: "funghi-linguica", group: "Especiais", name: "Funghi e linguiça", ingredients: "Molho branco, muçarela, cogumelos e linguiça artesanal.", image: "funghi", featured: true },
+  { slug: "chocolate", group: "Doces", name: "Chocolate", ingredients: "Chocolate ao leite sobre massa assada.", image: "chocolate" },
+  { slug: "portuguesa", group: "Tradicionais", name: "Portuguesa", ingredients: "Molho de tomate, muçarela, presunto, ovo, cebola e azeitona preta.", image: "portuguesa" },
+  { slug: "pepperoni", group: "Tradicionais", name: "Pepperoni", ingredients: "Molho de tomate, muçarela e pepperoni.", image: "pepperoni" },
+  { slug: "frango-cebola-roxa", group: "Tradicionais", name: "Frango com cebola roxa", ingredients: "Molho de tomate, muçarela, frango, cebola roxa e cheiro-verde.", image: "frango-cebola-roxa" },
+  { slug: "vegetariana", group: "Especiais", name: "Vegetariana", ingredients: "Molho de tomate, muçarela, abobrinha, pimentão, cogumelos e tomate-cereja.", image: "vegetariana" },
+  { slug: "chocolate-morango", group: "Doces", name: "Chocolate com morango", ingredients: "Chocolate ao leite, morangos frescos e fios de chocolate branco.", image: "chocolate-morango" },
+  { slug: "chocolate-confete", group: "Doces", name: "Chocolate com confete", ingredients: "Chocolate ao leite coberto de confeitos coloridos.", image: "chocolate-confete" },
+  { slug: "chocolate-marshmallow", group: "Doces", name: "Chocolate com marshmallow", ingredients: "Chocolate ao leite com marshmallows tostados.", image: "chocolate-marshmallow" },
+  { slug: "banana-canela", group: "Doces", name: "Banana com canela", ingredients: "Banana, muçarela, açúcar e canela.", image: "banana-canela" },
 ];
 
 export const crusts = ["Catupiry", "Cheddar", "Chocolate"];
@@ -38,6 +46,12 @@ export const products = [
   { slug: "refrigerante-lata", category: "bebidas", name: "Refrigerante lata 350 ml", description: "Gelado.", priceCents: 700 },
   { slug: "suco-uva", category: "bebidas", name: "Suco de uva integral 300 ml", description: "Sem açúcar adicionado.", priceCents: 900 },
   { slug: "tiramisu", category: "sobremesas", name: "Tiramisù", description: "Creme de mascarpone, café e cacau.", priceCents: 2200 },
+  { slug: "suco-laranja", category: "bebidas", name: "Suco de laranja 300 ml", description: "Espremido na hora.", priceCents: 1000 },
+  { slug: "limonada-hortela", category: "bebidas", name: "Limonada com hortelã 400 ml", description: "Limão, hortelã e bastante gelo.", priceCents: 1100 },
+  { slug: "panna-cotta", category: "sobremesas", name: "Panna cotta com romã", description: "Creme italiano cozido, com sementes de romã.", priceCents: 1800 },
+  { slug: "cannoli", category: "sobremesas", name: "Cannoli", description: "Massa crocante recheada de creme de ricota e chocolate.", priceCents: 1900 },
+  { slug: "petit-gateau", category: "sobremesas", name: "Petit gâteau", description: "Bolinho quente de chocolate com sorvete de creme.", priceCents: 2400 },
+  { slug: "gelato", category: "sobremesas", name: "Gelato de creme", description: "Uma bola generosa, feita na casa.", priceCents: 1400 },
 ];
 
 export const deliveryZones = [

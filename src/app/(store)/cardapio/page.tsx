@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PizzaDisc } from "@/components/builder/pizza-disc";
@@ -57,15 +58,18 @@ async function MenuContent() {
           <h2 className="font-display text-4xl font-medium">{category.name}</h2>
           <ul className="mt-8 grid gap-x-12 gap-y-6 lg:grid-cols-2">
             {category.products.map((product) => (
-              <li key={product.id} className="flex justify-between gap-6 border-b border-farinha/10 pb-4">
-                <div>
+              <li key={product.id} className="flex gap-4 border-b border-farinha/10 pb-4">
+                {product.imageUrl && (
+                  <Image src={product.imageUrl} alt="" width={96} height={96} sizes="6rem" className={`size-20 shrink-0 rounded-lg object-cover sm:size-24 ${product.available ? "" : "grayscale"}`} />
+                )}
+                <div className="min-w-0 flex-1">
                   <h3 className="font-display text-2xl italic">{product.name}</h3>
                   <p className="text-cinza">{product.description}</p>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
+                    <p className="font-semibold tabular-nums">{formatBRL(product.priceCents)}</p>
+                    {product.available && <AddProductButton productId={product.id} name={product.name} />}
+                  </div>
                   {!product.available && <Unavailable />}
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="font-semibold tabular-nums">{formatBRL(product.priceCents)}</p>
-                  {product.available && <AddProductButton productId={product.id} name={product.name} />}
                 </div>
               </li>
             ))}

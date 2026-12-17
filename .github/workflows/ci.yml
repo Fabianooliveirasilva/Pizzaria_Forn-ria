@@ -24,6 +24,7 @@ jobs:
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
       BETTER_AUTH_URL: http://localhost:3000
       BETTER_AUTH_SECRET: dev-only-ci-0123456789abcdef0123456789abcdef
+      PAYMENT_SIMULATION: "true"
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4

@@ -13,7 +13,8 @@ export class OrderError extends Error {
       | "COUPON_REJECTED"
       | "PRICE_CHANGED"
       | "INVALID_CHANGE"
-      | "CANNOT_CANCEL",
+      | "CANNOT_CANCEL"
+      | "PAYMENT_UNAVAILABLE",
     message: string,
   ) {
     super(message);
@@ -21,7 +22,15 @@ export class OrderError extends Error {
 }
 
 /** Recalcula tudo no servidor e grava em uma transação. */
-export async function createOrder(db: PrismaClient, input: OrderRequest, now: Date, userId: string | null = null) {
+export async function createOrder(
+  db: PrismaClient,
+  input: OrderRequest,
+  now: Date,
+  userId: string | null = null,
+  options: { online?: boolean } = {},
+) {
+  const online = input.paymentMethod === "PIX" || input.paymentMethod === "CARD_ONLINE";
+  if (online && !options.online) throw new OrderError("PAYMENT_UNAVAILABLE", "Pagamento online indisponível.");
   const settings = await db.storeSettings.findUniqueOrThrow({ where: { id: 1 } });
   const status = describeStatus(now, parseOpeningHours(settings.openingHours), settings.acceptsOrders);
   if (!status.open) throw new OrderError("STORE_CLOSED", `Não dá para pedir agora. ${status.label}.`);
@@ -109,6 +118,11 @@ export async function createOrder(db: PrismaClient, input: OrderRequest, now: Da
         },
       },
     });
+    if (online) {
+      await tx.payment.create({
+        data: { orderId: order.id, providerId: `sim_${randomBytes(16).toString("hex")}`, amountCents: quote.totalCents },
+      });
+    }
     if (quote.couponId) await tx.couponUsage.create({ data: { orderId: order.id, couponId: quote.couponId } });
   });
 
@@ -132,6 +146,7 @@ export async function getOrderView(db: PrismaClient, token: string) {
     neighborhood: order.neighborhood,
     firstName: order.customerName.split(" ")[0]!,
     paymentMethod: order.paymentMethod,
+    paymentStatus: order.paymentStatus,
     changeForCents: order.changeForCents,
     subtotalCents: order.subtotalCents,
     discountCents: order.discountCents,

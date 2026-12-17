@@ -1,5 +1,5 @@
 // Dinheiro sempre em centavos (Int). Datas em UTC.
-// Pagamentos e webhooks entram na migration da etapa 9. Tabelas de autenticação no formato do Better Auth.
+// Tabelas de autenticação no formato do Better Auth.
 
 generator client {
   provider = "prisma-client"
@@ -229,6 +229,7 @@ model Order {
   items            OrderItem[]
   events           OrderStatusEvent[]
   couponUsage      CouponUsage?
+  payments         Payment[]
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
 
@@ -386,4 +387,24 @@ model Address {
   updatedAt    DateTime @updatedAt
 
   @@index([userId])
+}
+
+/// Cobrança online. Neste projeto o provedor é simulado.
+model Payment {
+  id          String        @id @default(cuid())
+  orderId     String
+  order       Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  providerId  String        @unique @db.VarChar(64)
+  amountCents Int
+  status      PaymentStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([orderId])
+}
+
+/// Cada aviso do provedor é processado uma única vez.
+model WebhookEvent {
+  eventId   String   @id @db.VarChar(64)
+  createdAt DateTime @default(now())
 }

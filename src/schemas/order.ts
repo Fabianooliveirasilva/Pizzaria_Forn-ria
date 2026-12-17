@@ -19,7 +19,7 @@ export const orderRequest = quoteRequest
     addressNumber: z.string().trim().max(20).optional(),
     complement: z.string().trim().max(80).optional(),
     reference: z.string().trim().max(120).optional(),
-    paymentMethod: z.enum(["CARD_ON_DELIVERY", "CASH"]),
+    paymentMethod: z.enum(["PIX", "CARD_ONLINE", "CARD_ON_DELIVERY", "CASH"]),
     changeForCents: z.int().positive().max(1_000_000).optional(),
     /** Total que a pessoa viu: se o preço mudou, o pedido não é criado sem ela saber. */
     expectedTotalCents: z.int().nonnegative(),
@@ -48,7 +48,7 @@ export const checkoutForm = z
     addressNumber: z.string().trim().max(20),
     complement: z.string().trim().max(80),
     reference: z.string().trim().max(120),
-    paymentMethod: z.enum(["CARD_ON_DELIVERY", "CASH"]),
+    paymentMethod: z.enum(["PIX", "CARD_ONLINE", "CARD_ON_DELIVERY", "CASH"]),
     changeFor: z.string().refine((v) => v.trim() === "" || parseBRL(v) !== undefined, "Digite um valor, como 100,00."),
   })
   .superRefine((form, context) => {

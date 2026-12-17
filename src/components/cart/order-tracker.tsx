@@ -5,16 +5,18 @@ import { formatBRL } from "@/lib/money";
 import { orderSteps } from "@/lib/order-status";
 import type { OrderView } from "@/server/orders";
 import { ItemDisc } from "./item-disc";
+import { paymentLabel, PaymentPanel } from "./payment-panel";
 import { Totals } from "./totals";
 
 const FINISHED = ["DELIVERED", "CANCELED"];
 
 const time = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
 
-export function OrderTracker({ token, initial }: { token: string; initial: OrderView }) {
+export function OrderTracker({ token, initial, simulation }: { token: string; initial: OrderView; simulation: boolean }) {
   const [order, setOrder] = useState(initial);
   const [problem, setProblem] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const [paying, setPaying] = useState(false);
   const url = `/api/orders/track/${encodeURIComponent(token)}`;
   const finished = FINISHED.includes(order.status);
 
@@ -38,6 +40,22 @@ export function OrderTracker({ token, initial }: { token: string; initial: Order
     setConfirming(false);
   }
 
+  async function pay(result: "approved" | "rejected") {
+    setProblem("");
+    setPaying(true);
+    const response = await fetch(`${url}/simulate-payment`, {
+      method: "POST",
+      body: JSON.stringify({ result }),
+      headers: { "Content-Type": "application/json" },
+    }).catch(() => null);
+    const data = await response?.json().catch(() => null);
+    if (response?.ok) setOrder(data);
+    else setProblem(data?.error?.message ?? "Não foi possível concluir. Tente de novo.");
+    setPaying(false);
+  }
+
+  const online = order.paymentMethod === "PIX" || order.paymentMethod === "CARD_ONLINE";
+  const awaiting = online && order.status !== "CANCELED" && (order.paymentStatus === "PENDING" || order.paymentStatus === "FAILED");
   const steps = orderSteps(order.fulfillment);
   const current = steps.findIndex(([status]) => status === order.status);
   const headline = order.status === "CANCELED" ? "Pedido cancelado" : steps[current]![1];
@@ -51,6 +69,22 @@ export function OrderTracker({ token, initial }: { token: string; initial: Order
         <h2 className="mt-1 font-display text-4xl italic" aria-live="polite">
           {headline}
         </h2>
+        {awaiting && simulation && (
+          <div className="mt-6">
+            <PaymentPanel
+              method={order.paymentMethod as "PIX" | "CARD_ONLINE"}
+              failed={order.paymentStatus === "FAILED"}
+              totalCents={order.totalCents}
+              busy={paying}
+              onSimulate={pay}
+            />
+          </div>
+        )}
+        {online && !awaiting && (
+          <p role="status" className="mt-4 font-semibold text-ouro">
+            {order.paymentStatus === "PAID" ? "Pagamento aprovado (simulado)." : order.paymentStatus === "REFUNDED" ? "Pagamento estornado (simulado)." : ""}
+          </p>
+        )}
         {order.status !== "CANCELED" && (
           <ol className="mt-8">
             {steps.map(([status, label], index) => {
@@ -75,7 +109,7 @@ export function OrderTracker({ token, initial }: { token: string; initial: Order
         )}
         <p className="mt-8 text-sm text-cinza">Guarde o endereço desta página para acompanhar o pedido.</p>
 
-        {order.status === "RECEIVED" &&
+        {order.status === "RECEIVED" && order.paymentStatus !== "PAID" &&
           (confirming ? (
             <div role="group" aria-label="Confirmar cancelamento" className="mt-4 flex flex-wrap items-center gap-3">
               <span>Cancelar este pedido?</span>
@@ -124,7 +158,8 @@ export function OrderTracker({ token, initial }: { token: string; initial: Order
           <Totals {...order} delivery={order.fulfillment === "DELIVERY"} />
         </div>
         <p className="mt-3 text-cinza">
-          {order.paymentMethod === "CASH" ? "Dinheiro" : "Cartão"} na {order.fulfillment === "DELIVERY" ? "entrega" : "retirada"}
+          {paymentLabel[order.paymentMethod]}
+          {online ? ", pelo site (simulado)" : order.fulfillment === "DELIVERY" ? " na entrega" : " na retirada"}
           {order.changeForCents ? `, troco para ${formatBRL(order.changeForCents)}` : ""}.
         </p>
       </section>

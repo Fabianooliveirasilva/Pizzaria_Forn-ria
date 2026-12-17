@@ -16,7 +16,7 @@ export async function seed(db: PrismaClient): Promise<void> {
     groupIds.set(name, row.id);
   }
 
-  for (const [sortOrder, { group, image, ...flavor }] of data.flavors.entries()) {
+  for (const [sortOrder, { group, image, featured, ...flavor }] of data.flavors.entries()) {
     await db.flavor.upsert({
       where: { slug: flavor.slug },
       update: {},
@@ -25,10 +25,14 @@ export async function seed(db: PrismaClient): Promise<void> {
         sortOrder,
         groupId: groupIds.get(group)!,
         imageUrl: image ? `/images/sabores/${image}.webp` : null,
-        isFeatured: image !== null,
+        isFeatured: Boolean(featured),
         prices: { create: pricesFor(data.groups.find((g) => g.name === group)!.prices) },
       },
     });
+  }
+
+  for (const { slug, image } of data.flavors) {
+    if (image) await db.flavor.updateMany({ where: { slug, imageUrl: null }, data: { imageUrl: `/images/sabores/${image}.webp` } });
   }
 
   for (const [sortOrder, name] of data.crusts.entries()) {
@@ -50,11 +54,14 @@ export async function seed(db: PrismaClient): Promise<void> {
   }
 
   for (const [sortOrder, { category, ...product }] of data.products.entries()) {
+    const imageUrl = `/images/produtos/${product.slug}.webp`;
     await db.product.upsert({
       where: { slug: product.slug },
       update: {},
-      create: { ...product, sortOrder, categoryId: categoryIds.get(category)! },
+      create: { ...product, imageUrl, sortOrder, categoryId: categoryIds.get(category)! },
     });
+    // completa quem ainda não tem foto, sem trocar uma escolhida no painel
+    await db.product.updateMany({ where: { slug: product.slug, imageUrl: null }, data: { imageUrl } });
   }
 
   for (const zone of data.deliveryZones) {

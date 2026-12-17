@@ -23,14 +23,14 @@ test("respeita o limite do tamanho e avisa quando um sabor sai", async ({ page }
   await page.goto("/montar");
   for (const name of ["Margherita", "Calabresa", "Muçarela"]) await flavor(page, name).check();
   await expect(page.getByText("3 de 3 sabores")).toBeVisible();
-  await expect(flavor(page, "Chocolate")).toBeDisabled();
+  await expect(flavor(page, "Banana com canela")).toBeDisabled();
 
   await page.getByRole("radio", { name: /^Média/ }).check();
   await expect(page.getByText("Muçarela saiu: não cabe no tamanho Média.")).toBeVisible();
   await expect(page.getByText("2 de 2 sabores")).toBeVisible();
 
   await page.getByRole("radio", { name: /^Broto/ }).check();
-  await page.getByRole("radio", { name: /^Chocolate Chocolate/ }).check();
+  await page.getByRole("radio", { name: /^Chocolate Chocolate ao leite com raspas|^Chocolate Chocolate ao leite sobre/ }).check();
   await expect(summary(page)).toContainText(/Total\s*R\$\s34,00/);
 });
 

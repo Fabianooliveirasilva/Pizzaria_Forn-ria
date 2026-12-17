@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { OrderTracker } from "@/components/cart/order-tracker";
 import { PageTitle } from "@/components/layout/page-title";
+import { paymentSimulationEnabled } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { getOrderView } from "@/server/orders";
 
@@ -29,5 +30,5 @@ async function Content({ params }: Pick<Props, "params">) {
   const { token } = await params;
   const order = await getOrderView(prisma(), token);
   if (!order) notFound();
-  return <OrderTracker token={token} initial={order} />;
+  return <OrderTracker token={token} initial={order} simulation={paymentSimulationEnabled()} />;
 }

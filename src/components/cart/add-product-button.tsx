@@ -16,7 +16,7 @@ export function AddProductButton({ productId, name }: { productId: string; name:
           add({ label: name, discs: [], item: { kind: "PRODUCT", productId, quantity: 1 } });
           setAdded((n) => n + 1);
         }}
-        className="mt-2 min-h-11 cursor-pointer rounded-full border border-farinha/40 px-4 text-sm font-semibold hover:border-farinha disabled:opacity-45"
+        className="min-h-11 cursor-pointer rounded-full border border-farinha/40 px-4 text-sm font-semibold hover:border-farinha disabled:opacity-45"
       >
         Adicionar
       </button>

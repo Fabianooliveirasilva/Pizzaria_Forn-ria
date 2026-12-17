@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { formatBRL } from "@/lib/money";
 import { canTransition, nextStatus, statusLabel } from "@/lib/order-status";
 import type { AdminOrder } from "@/server/admin";
+import { paymentLabel } from "@/components/cart/payment-panel";
 import { adminButton, adminFetch, adminPrimary } from "./api";
 
 const time = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
@@ -50,7 +51,9 @@ export function OrderBoard({ active, finished }: { active: AdminOrder[]; finishe
 function OrderCard({ order, onChange }: { order: AdminOrder; onChange: (message: string) => void }) {
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const next = nextStatus(order.status, order.fulfillment);
+  const online = order.paymentMethod === "PIX" || order.paymentMethod === "CARD_ONLINE";
+  const unpaid = online && order.paymentStatus !== "PAID";
+  const next = unpaid ? null : nextStatus(order.status, order.fulfillment);
 
   async function move(to: AdminOrder["status"]) {
     setBusy(true);
@@ -91,9 +94,10 @@ function OrderCard({ order, onChange }: { order: AdminOrder; onChange: (message:
         ))}
       </ul>
       <p className="mb-3 font-semibold tabular-nums">
-        {formatBRL(order.totalCents)}, {order.paymentMethod === "CASH" ? "dinheiro" : "cartão"}
+        {formatBRL(order.totalCents)}, {paymentLabel[order.paymentMethod].toLowerCase()}
         {order.changeForCents ? `, troco para ${formatBRL(order.changeForCents)}` : ""}
       </p>
+      {unpaid && <p className="mb-3 font-semibold text-ouro">Aguardando o pagamento online</p>}
       <div className="mt-auto flex flex-wrap gap-2">
         {next && (
           <button type="button" disabled={busy} className={adminPrimary} onClick={() => move(next)}>

@@ -25,6 +25,7 @@ export async function listAdminOrders(db: PrismaClient) {
       ? [order.street, order.addressNumber, order.complement, order.neighborhood, order.reference].filter(Boolean).join(", ")
       : null,
     paymentMethod: order.paymentMethod,
+    paymentStatus: order.paymentStatus,
     changeForCents: order.changeForCents,
     totalCents: order.totalCents,
     createdAt: order.createdAt.toISOString(),
@@ -43,21 +44,31 @@ export async function listAdminOrders(db: PrismaClient) {
 export type AdminOrder = Awaited<ReturnType<typeof listAdminOrders>>["active"][number];
 
 /** `from` é o status que o operador estava vendo: se mudou, nada é feito. */
-export async function advanceOrder(db: PrismaClient, id: string, from: OrderStatus, to: OrderStatus): Promise<"OK" | "STALE" | "INVALID" | "MISSING"> {
+export async function advanceOrder(db: PrismaClient, id: string, from: OrderStatus, to: OrderStatus): Promise<"OK" | "STALE" | "INVALID" | "MISSING" | "UNPAID"> {
   return db.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id }, include: { couponUsage: true } });
     if (!order) return "MISSING";
     if (!canTransition(from, to, order.fulfillment)) return "INVALID";
+    const online = order.paymentMethod === "PIX" || order.paymentMethod === "CARD_ONLINE";
+    // pedido pago pelo site só vai para a cozinha depois da confirmação
+    if (online && to !== "CANCELED" && order.paymentStatus !== "PAID") return "UNPAID";
+    const refund = to === "CANCELED" && order.paymentStatus === "PAID";
 
     // no ato da entrega/retirada o pagamento presencial foi recebido
     const paid = to === "DELIVERED" && (order.paymentMethod === "CASH" || order.paymentMethod === "CARD_ON_DELIVERY");
     const { count } = await tx.order.updateMany({
       where: { id, status: from },
-      data: { status: to, ...(paid && { paymentStatus: "PAID" }), ...(to === "CANCELED" && { cancelReason: "Cancelado pela loja" }) },
+      data: {
+        status: to,
+        ...(paid && { paymentStatus: "PAID" }),
+        ...(refund && { paymentStatus: "REFUNDED" }),
+        ...(to === "CANCELED" && { cancelReason: "Cancelado pela loja" }),
+      },
     });
     if (count === 0) return "STALE";
 
     await tx.orderStatusEvent.create({ data: { orderId: id, status: to } });
+    if (refund) await tx.payment.updateMany({ where: { orderId: id, status: "PAID" }, data: { status: "REFUNDED" } });
     if (to === "CANCELED" && order.couponUsage) {
       await tx.couponUsage.delete({ where: { orderId: id } });
       await tx.coupon.update({ where: { id: order.couponUsage.couponId }, data: { usesCount: { decrement: 1 } } });

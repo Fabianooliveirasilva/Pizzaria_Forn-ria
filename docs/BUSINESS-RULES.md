@@ -25,11 +25,14 @@ Fornéria, estilo italiano, São José dos Campos (SP).
 - Sem remoção de ingredientes nem adicionais na v1.
 
 ## Outros itens
-Bebidas e sobremesas como produtos simples. Sem combos.
+Bebidas e sobremesas como produtos simples. Sem combos. O cardápio de demonstração tem 15 sabores, 5 bebidas e 5 sobremesas.
 
 ## Operação
 Entrega (taxa e pedido mínimo por zona/loja) e retirada (sem mínimo). Pagamento na entrega: dinheiro (com troco) ou cartão.
-Online (Pix/cartão via Mercado Pago): sem credenciais; estrutura testada contra mock e oculta sem token.
+Online (Pix e cartão): **simulados**, a pedido (decisão de 2026-12-16, substitui o Mercado Pago do planejamento).
+O site avisa que nada é cobrado, não pede dado de cartão e não gera QR Code. A confirmação passa por um aviso assinado,
+como em um provedor real. Pedido online só vai para a cozinha depois de aprovado; cancelamento pela loja estorna.
+Ligado por `PAYMENT_SIMULATION=true`.
 
 ## Fontes
 - Tamanhos: https://valorfinal.com.br/guia/tamanhos-de-pizza-quantas-fatias

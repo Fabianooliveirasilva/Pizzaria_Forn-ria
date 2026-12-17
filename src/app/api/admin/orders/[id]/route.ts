@@ -13,6 +13,7 @@ export const PATCH = route<RouteContext<"/api/admin/orders/[id]">>(
     const result = await advanceOrder(prisma(), (await context!.params).id, from, to);
     if (result === "MISSING") throw new ApiError(404, "NOT_FOUND", "Pedido não encontrado.");
     if (result === "STALE") throw new ApiError(409, "STALE", "O pedido mudou em outra tela. A lista foi atualizada.");
+    if (result === "UNPAID") throw new ApiError(409, "UNPAID", "Aguardando a confirmação do pagamento.");
     if (result === "INVALID") throw new ApiError(422, "INVALID_TRANSITION", "Essa mudança de status não é permitida.");
     return { ok: true };
   },

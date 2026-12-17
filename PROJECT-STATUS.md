@@ -17,7 +17,9 @@
 
 - Etapa 8 (painel `/admin`): fila de pedidos, sabores, grupos, tamanhos, bordas, massas, produtos, categorias, cupons, áreas de entrega, loja, resumo e upload de fotos. Admin criado pelo seed (`SEED_ADMIN_*`).
 
-## Medições (Lighthouse 12, mobile, local, mediana de 3, 2026-12-16)
+- Etapa 9 (pagamento simulado): Pix e cartão online, webhook assinado e idempotente, estorno. Cardápio ampliado: 15 sabores, 5 bebidas, 5 sobremesas, todos com foto.
+
+## Medições (Lighthouse 12, mobile, local, mediana de 3, 2026-12-16, antes do cardápio ampliado)
 | Página | Performance | Acessibilidade | Boas práticas | SEO | LCP | CLS |
 |---|---|---|---|---|---|---|
 | Home | 87 | 100 | 100 | 100 | 4,1 s | 0,000 |
@@ -29,14 +31,14 @@ JS por página: ~160 KB transferidos, quase todo do próprio Next/React; a meta 
 ## Limitações conhecidas
 - Sabor inexistente mostra "não encontrado" com `noindex`, mas status HTTP 200 (streaming do Next).
 - Sem endereço, telefone e mapa: o projeto é fictício.
-- Calabresa, Muçarela e Chocolate sem foto.
+- Fotos de banco livre, com luz e ângulo variados; confete e banana são closes.
 - Sem verificação de e-mail nem recuperação de senha (não há provedor de e-mail). A tela não revela se um e-mail existe, mas a API de cadastro revela.
 - O cupom não é limitado por pessoa (não há conta obrigatória).
 - Sem proxy confiável, o limite de requisições é global por rota.
 - Painel: um horário de funcionamento por dia; fotos enviadas ficam no disco local (`UPLOAD_DIR`).
 
 ## Próximo
-- Etapa 9: pagamentos (Mercado Pago, sem credenciais: estrutura e simulação nos testes).
+- Etapa 10: auditoria de segurança.
 
 ## Ambiente
 - Usar pnpm 10 (`npm i -g pnpm@10`).
