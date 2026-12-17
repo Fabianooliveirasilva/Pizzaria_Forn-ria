@@ -82,6 +82,7 @@ model Flavor {
   groupId     String
   group       FlavorGroup   @relation(fields: [groupId], references: [id], onDelete: Restrict)
   isAvailable Boolean       @default(true)
+  isFeatured  Boolean       @default(false)
   sortOrder   Int           @default(0)
   deletedAt   DateTime?
   prices      FlavorPrice[]

@@ -1,16 +1,14 @@
-import { PrismaPg } from "@prisma/adapter-pg";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
-import { PrismaClient } from "@/generated/prisma/client";
+import type { PrismaClient } from "@/generated/prisma/client";
+import { freshDb } from "./fresh-db";
 import { createAddress, deleteAddress, listAddresses, updateAddress } from "@/server/addresses";
 import { createOrder, listOrders } from "@/server/orders";
-import { seed } from "../../prisma/seed-lib";
 
 let db: PrismaClient;
 const address = { label: "Casa", street: "Rua A", number: "1", neighborhood: "Urbanova" };
 
 beforeAll(async () => {
-  db = new PrismaClient({ adapter: new PrismaPg({ connectionString: inject("databaseUrl") }) });
-  await seed(db);
+  db = await freshDb(inject("databaseUrl"));
   await db.user.deleteMany();
   await db.user.createMany({ data: ["ana", "bia"].map((id) => ({ id, name: id, email: `${id}@teste.local` })) });
 });

@@ -15,6 +15,8 @@
 
 - Etapa 7 (contas): Better Auth (e-mail e senha), endereços, histórico, preenchimento no checkout.
 
+- Etapa 8 (painel `/admin`): fila de pedidos, sabores, grupos, tamanhos, bordas, massas, produtos, categorias, cupons, áreas de entrega, loja, resumo e upload de fotos. Admin criado pelo seed (`SEED_ADMIN_*`).
+
 ## Medições (Lighthouse 12, mobile, local, mediana de 3, 2026-12-16)
 | Página | Performance | Acessibilidade | Boas práticas | SEO | LCP | CLS |
 |---|---|---|---|---|---|---|
@@ -31,10 +33,10 @@ JS por página: ~160 KB transferidos, quase todo do próprio Next/React; a meta 
 - Sem verificação de e-mail nem recuperação de senha (não há provedor de e-mail). A tela não revela se um e-mail existe, mas a API de cadastro revela.
 - O cupom não é limitado por pessoa (não há conta obrigatória).
 - Sem proxy confiável, o limite de requisições é global por rota.
-- Destaques da home são os primeiros sabores com foto; a escolha pelo admin entra na etapa 8.
+- Painel: um horário de funcionamento por dia; fotos enviadas ficam no disco local (`UPLOAD_DIR`).
 
 ## Próximo
-- Etapa 8: painel administrativo.
+- Etapa 9: pagamentos (Mercado Pago, sem credenciais: estrutura e simulação nos testes).
 
 ## Ambiente
 - Usar pnpm 10 (`npm i -g pnpm@10`).

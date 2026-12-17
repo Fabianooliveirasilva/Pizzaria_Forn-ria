@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { AccountClient } from "@/components/account/account-client";
 import { PageTitle } from "@/components/layout/page-title";
@@ -28,11 +29,20 @@ async function Content() {
   const db = prisma();
   const [addresses, orders, store] = await Promise.all([listAddresses(db, user.id), listOrders(db, user.id), getStore()]);
   return (
+    <>
+      {user.role === "admin" && (
+        <p className="mb-8">
+          <Link href="/admin" className="font-semibold underline underline-offset-4">
+            Abrir o painel da loja
+          </Link>
+        </p>
+      )}
     <AccountClient
       user={{ name: user.name, email: user.email, phone: user.phone ?? "" }}
       addresses={addresses}
       orders={orders}
       neighborhoods={store.zones.flatMap((z) => z.neighborhoods).sort((a, b) => a.localeCompare(b, "pt-BR"))}
     />
+    </>
   );
 }

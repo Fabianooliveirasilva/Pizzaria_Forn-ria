@@ -1,6 +1,6 @@
-import { PrismaPg } from "@prisma/adapter-pg";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
-import { PrismaClient } from "@/generated/prisma/client";
+import type { PrismaClient } from "@/generated/prisma/client";
+import { freshDb } from "./fresh-db";
 import { pricePizza } from "@/server/pizza-pricing";
 import { toPizzaCatalog } from "@/server/catalog-map";
 import { pizzaCatalogQuery } from "@/server/catalog-query";
@@ -11,8 +11,7 @@ import { seed } from "../../prisma/seed-lib";
 let db: PrismaClient;
 
 beforeAll(async () => {
-  db = new PrismaClient({ adapter: new PrismaPg({ connectionString: inject("databaseUrl") }) });
-  await seed(db);
+  db = await freshDb(inject("databaseUrl"));
 });
 
 afterAll(() => db.$disconnect());
@@ -81,6 +80,7 @@ describe("cardápio público", () => {
       ingredients: expect.any(String),
       imageUrl: "/images/sabores/margherita.webp",
       available: true,
+      featured: true,
       prices: expect.any(Object),
     });
     expect(JSON.stringify(menu)).not.toMatch(/deletedAt|createdAt|updatedAt|sortOrder/);

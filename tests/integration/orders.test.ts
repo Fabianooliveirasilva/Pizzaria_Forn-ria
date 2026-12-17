@@ -1,9 +1,8 @@
-import { PrismaPg } from "@prisma/adapter-pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from "vitest";
-import { PrismaClient } from "@/generated/prisma/client";
+import type { PrismaClient } from "@/generated/prisma/client";
+import { freshDb } from "./fresh-db";
 import { cancelOrder, createOrder, getOrderView, OrderError } from "@/server/orders";
 import { quoteCart } from "@/server/quote";
-import { seed } from "../../prisma/seed-lib";
 
 let db: PrismaClient;
 let ids: { size: string; dough: string; marg: string; parma: string; soda: string };
@@ -13,8 +12,7 @@ const open = new Date("2026-12-15T20:00:00-03:00");
 const closed = new Date("2026-12-14T20:00:00-03:00");
 
 beforeAll(async () => {
-  db = new PrismaClient({ adapter: new PrismaPg({ connectionString: inject("databaseUrl") }) });
-  await seed(db);
+  db = await freshDb(inject("databaseUrl"));
   ids = {
     size: (await db.pizzaSize.findUniqueOrThrow({ where: { name: "Grande" } })).id,
     dough: (await db.dough.findFirstOrThrow()).id,

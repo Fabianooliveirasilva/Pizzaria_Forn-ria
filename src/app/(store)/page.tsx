@@ -19,7 +19,10 @@ export default function Home() {
 
 async function HomeContent() {
   const [menu, store] = await Promise.all([getMenu(), getStore()]);
-  const featured = menu.flavors.filter((f) => f.available && f.imageUrl).slice(0, 4);
+  // destaques escolhidos no painel; sem nenhum, os primeiros com foto
+  const sellable = menu.flavors.filter((f) => f.available && f.imageUrl);
+  const chosen = sellable.filter((f) => f.featured);
+  const featured = (chosen.length >= 2 ? chosen : sellable).slice(0, 4);
   const [first, second, ...rest] = featured;
   const groups = [...new Set(menu.flavors.map((f) => f.group)), ...menu.categories.map((c) => c.name)];
 

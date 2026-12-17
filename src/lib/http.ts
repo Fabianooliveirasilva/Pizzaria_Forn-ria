@@ -43,7 +43,10 @@ export async function readJson<T>(request: Request, schema: z.ZodType<T>): Promi
     throw new ApiError(400, "INVALID_JSON", "Requisição malformada.");
   }
   const result = schema.safeParse(body);
-  if (!result.success) throw new ApiError(422, "INVALID", "Dados inválidos.");
+  if (!result.success) {
+    const fields = Object.fromEntries(result.error.issues.map((issue) => [issue.path.join("."), issue.message]));
+    throw new ApiError(422, "INVALID", "Dados inválidos.", { fields });
+  }
   return result.data;
 }
 

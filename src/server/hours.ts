@@ -2,7 +2,8 @@
 import { z } from "zod";
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
-const windows = z.array(z.object({ day: z.int().min(0).max(6), open: time, close: time }));
+export const openingWindows = z.array(z.object({ day: z.int().min(0).max(6), open: time, close: time })).max(21);
+const windows = openingWindows;
 
 export type OpeningWindow = z.infer<typeof windows>[number];
 

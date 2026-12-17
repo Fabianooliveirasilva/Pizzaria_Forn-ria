@@ -25,6 +25,7 @@ export async function seed(db: PrismaClient): Promise<void> {
         sortOrder,
         groupId: groupIds.get(group)!,
         imageUrl: image ? `/images/sabores/${image}.webp` : null,
+        isFeatured: image !== null,
         prices: { create: pricesFor(data.groups.find((g) => g.name === group)!.prices) },
       },
     });
