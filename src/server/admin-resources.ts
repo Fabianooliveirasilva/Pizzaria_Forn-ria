@@ -2,6 +2,7 @@
 import { z } from "zod";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { slugify } from "@/lib/site";
+import { toppingKeys } from "@/lib/toppings";
 
 const name = (max = 80) => z.string().trim().min(1, "Preencha este campo.").max(max, "Texto muito longo.");
 const id = z.string().min(1).max(40);
@@ -42,13 +43,14 @@ const flavors = define({
     imageUrl: image,
     isAvailable: z.boolean(),
     isFeatured: z.boolean(),
+    toppings: z.array(z.enum(toppingKeys)).max(10).default([]),
     sortOrder,
     prices,
   }),
   list: async (db) =>
     (await db.flavor.findMany({ where: { deletedAt: null }, include: { prices: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] })).map(
-      ({ id, name, ingredients, groupId, imageUrl, isAvailable, isFeatured, sortOrder, prices }) => ({
-        id, name, ingredients, groupId, imageUrl, isAvailable, isFeatured, sortOrder, prices: priceMap(prices),
+      ({ id, name, ingredients, groupId, imageUrl, isAvailable, isFeatured, toppings, sortOrder, prices }) => ({
+        id, name, ingredients, groupId, imageUrl, isAvailable, isFeatured, toppings, sortOrder, prices: priceMap(prices),
       }),
     ),
   create: (db, { prices, ...data }) => db.flavor.create({ data: { ...data, slug: slugify(data.name), prices: { create: priceRows(prices) } } }),
@@ -152,6 +154,53 @@ const zones = define({
   remove: (db, id) => db.deliveryZone.delete({ where: { id } }),
 });
 
+const combos = define({
+  schema: z.object({
+    name: name(),
+    description: name(300),
+    imageUrl: image,
+    sizeId: id,
+    groupIds: z.array(id).min(1, "Escolha ao menos um grupo de sabores.").max(20),
+    /** id do produto -> quantidade; zero fica de fora */
+    items: z.record(id, z.int().min(0).max(20)).transform((map) => Object.entries(map).filter(([, quantity]) => quantity > 0)),
+    priceCents: cents,
+    days: z.array(z.int().min(0).max(6)).max(7),
+    active: z.boolean(),
+    sortOrder,
+  }),
+  list: async (db) =>
+    (await db.combo.findMany({ where: { deletedAt: null }, include: { groups: true, items: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] })).map(
+      ({ groups, items, ...combo }) => ({
+        ...combo,
+        groupIds: groups.map((g) => g.groupId),
+        items: Object.fromEntries(items.map((i) => [i.productId, i.quantity])),
+      }),
+    ),
+  create: (db, { groupIds, items, ...data }) =>
+    db.combo.create({
+      data: {
+        ...data,
+        slug: slugify(data.name),
+        groups: { create: groupIds.map((groupId) => ({ groupId })) },
+        items: { create: items.map(([productId, quantity]) => ({ productId, quantity })) },
+      },
+    }),
+  update: (db, id, { groupIds, items, ...data }) =>
+    db.combo.update({
+      where: { id, deletedAt: null },
+      data: {
+        ...data,
+        groups: { deleteMany: {}, create: groupIds.map((groupId) => ({ groupId })) },
+        items: { deleteMany: {}, create: items.map(([productId, quantity]) => ({ productId, quantity })) },
+      },
+    }),
+  remove: async (db, id) => {
+    const combo = await db.combo.findUniqueOrThrow({ where: { id, deletedAt: null } });
+    await db.combo.update({ where: { id }, data: { deletedAt: new Date(), slug: retired(combo.slug, id) } });
+  },
+});
+
 export const resources: Record<string, ReturnType<typeof define>> = {
+  combos,
   flavors, sizes, crusts, doughs, groups, products, categories, coupons, zones,
 };

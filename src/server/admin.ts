@@ -36,6 +36,7 @@ export async function listAdminOrders(db: PrismaClient) {
       doughName: i.doughName,
       crustName: i.crustName,
       notes: i.notes,
+      includes: i.includes,
     })),
   });
   return { active: active.map(view), finished: finished.map(view) };

@@ -77,10 +77,12 @@ describe("cardápio público", () => {
       slug: "margherita",
       name: "Margherita",
       group: "Tradicionais",
+      groupId: expect.any(String),
       ingredients: expect.any(String),
       imageUrl: "/images/sabores/margherita.webp",
       available: true,
       featured: true,
+      toppings: expect.any(Array),
       prices: expect.any(Object),
     });
     expect(JSON.stringify(menu)).not.toMatch(/deletedAt|createdAt|updatedAt|sortOrder/);

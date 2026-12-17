@@ -85,7 +85,30 @@ export async function createOrder(
         events: { create: { status: "RECEIVED" } },
         items: {
           create: quote.items.map((line) =>
-            line.kind === "PRODUCT"
+            line.kind === "COMBO"
+              ? {
+                  kind: line.kind,
+                  name: line.name,
+                  comboId: line.comboId,
+                  includes: line.includes,
+                  sizeName: line.sizeName,
+                  doughName: line.doughName,
+                  crustName: line.crustName,
+                  crustPriceCents: line.crustPriceCents,
+                  unitPriceCents: line.unitPriceCents,
+                  quantity: line.quantity,
+                  lineTotalCents: line.lineTotalCents,
+                  notes: line.notes,
+                  flavors: {
+                    create: line.flavors.map((flavor, position) => ({
+                      position,
+                      flavorId: flavor.flavorId,
+                      flavorName: flavor.name,
+                      priceCents: flavor.priceCents,
+                    })),
+                  },
+                }
+              : line.kind === "PRODUCT"
               ? {
                   kind: line.kind,
                   name: line.productName,
@@ -134,7 +157,7 @@ export async function getOrderView(db: PrismaClient, token: string) {
   const order = await db.order.findUnique({
     where: { trackingToken: token },
     include: {
-      items: { include: { flavors: { orderBy: { position: "asc" }, include: { flavor: { select: { imageUrl: true } } } } } },
+      items: { include: { flavors: { orderBy: { position: "asc" }, include: { flavor: { select: { imageUrl: true, toppings: true } } } } } },
       events: { orderBy: { createdAt: "asc" } },
     },
   });
@@ -161,7 +184,8 @@ export async function getOrderView(db: PrismaClient, token: string) {
       doughName: item.doughName,
       crustName: item.crustName,
       notes: item.notes,
-      flavors: item.flavors.map((f) => ({ name: f.flavorName, imageUrl: f.flavor.imageUrl })),
+      includes: item.includes,
+      flavors: item.flavors.map((f) => ({ name: f.flavorName, imageUrl: f.flavor.imageUrl, toppings: f.flavor.toppings })),
     })),
   };
 }

@@ -34,13 +34,14 @@ export function CartView() {
               <ItemDisc flavors={entry.discs} />
               <div className="min-w-0 flex-1">
                 <h2 className="font-display text-2xl italic">{entry.label}</h2>
-                {line?.kind === "PIZZA" && (
+                {line?.kind === "COMBO" && line.includes.length > 0 && <p>Inclui {line.includes.join(", ")}</p>}
+                {(line?.kind === "PIZZA" || line?.kind === "COMBO") && (
                   <p className="text-cinza">
                     Massa {line.doughName.toLowerCase()}
                     {line.crustName && `, borda de ${line.crustName.toLowerCase()}`}
                   </p>
                 )}
-                {entry.item.kind === "PIZZA" && entry.item.notes && <p className="text-cinza">Obs.: {entry.item.notes}</p>}
+                {entry.item.kind !== "PRODUCT" && entry.item.notes && <p className="text-cinza">Obs.: {entry.item.notes}</p>}
                 {error?.item === index && <p className="font-semibold text-ouro">{error.message} Remova este item para continuar.</p>}
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <Stepper label={entry.label} quantity={quantity} onChange={(value) => setQuantity(entry.id, value)} />

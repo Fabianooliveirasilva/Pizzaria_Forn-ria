@@ -147,3 +147,27 @@ describe("acompanhamento e cancelamento", () => {
     expect(await codeOf(cancelOrder(db, token))).toBe("CANNOT_CANCEL");
   });
 });
+
+describe("combos", () => {
+  it("grava o combo com preço fechado e o que veio junto", async () => {
+    const combo = await db.combo.findUniqueOrThrow({ where: { slug: "combo-casal" } });
+    const calabresa = await db.flavor.findUniqueOrThrow({ where: { slug: "calabresa" } });
+    const item = { kind: "COMBO" as const, comboId: combo.id, flavorIds: [ids.marg, calabresa.id], doughId: ids.dough, quantity: 1 };
+    const { token } = await createOrder(db, order({ items: [item], fulfillment: "PICKUP", expectedTotalCents: 5490 }), open);
+    const saved = await db.order.findUniqueOrThrow({ where: { trackingToken: token }, include: { items: { include: { flavors: true } } } });
+    expect(saved.totalCents).toBe(5490);
+    expect(saved.items[0]).toMatchObject({ kind: "COMBO", name: "Combo Casal", includes: ["2× Refrigerante lata 350 ml"], sizeName: "Média" });
+    expect(saved.items[0]!.flavors).toHaveLength(2);
+  });
+
+  it("recusa sabor fora do combo e promoção fora do dia", async () => {
+    const casal = await db.combo.findUniqueOrThrow({ where: { slug: "combo-casal" } });
+    const quarta = await db.combo.findUniqueOrThrow({ where: { slug: "quarta-do-pepperoni" } });
+    const pizza = (comboId: string, flavorIds: string[]) => ({ items: [{ kind: "COMBO" as const, comboId, flavorIds, doughId: ids.dough, quantity: 1 }] });
+    await expect(quoteCart(db, pizza(casal.id, [ids.parma]), open)).rejects.toMatchObject({ code: "FLAVOR_NOT_IN_COMBO" });
+    // "open" é uma terça; a promoção é de quarta
+    await expect(quoteCart(db, pizza(quarta.id, [ids.marg]), open)).rejects.toMatchObject({ code: "COMBO_UNAVAILABLE" });
+    const wednesday = new Date("2026-12-16T20:00:00-03:00");
+    expect((await quoteCart(db, pizza(quarta.id, [ids.marg]), wednesday)).totalCents).toBe(6490);
+  });
+});

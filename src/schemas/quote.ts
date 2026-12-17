@@ -18,7 +18,17 @@ export const pizzaItem = z.object({
 
 export const productItem = z.object({ kind: z.literal("PRODUCT"), productId: id, quantity });
 
-export const cartItem = z.discriminatedUnion("kind", [pizzaItem, productItem]);
+export const comboItem = z.object({
+  kind: z.literal("COMBO"),
+  comboId: id,
+  flavorIds: z.array(id).min(1).max(4),
+  doughId: id,
+  crustId: id.nullish(),
+  quantity,
+  notes,
+});
+
+export const cartItem = z.discriminatedUnion("kind", [pizzaItem, productItem, comboItem]);
 
 export const fulfillment = z.enum(["DELIVERY", "PICKUP"]);
 

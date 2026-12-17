@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PizzaDisc } from "@/components/builder/pizza-disc";
+import { ReplayDisc } from "@/components/builder/replay-disc";
 import { formatBRL } from "@/lib/money";
 import { slugify } from "@/lib/site";
 import type { getStore, Menu, MenuFlavor } from "@/server/storefront";
@@ -13,17 +13,16 @@ export function Flavors({ flavors }: { flavors: MenuFlavor[] }) {
   return (
     <section id="sabores" className={container}>
       <h2 className={title}>Sabores da casa</h2>
+      <p className="mt-4 max-w-lg leading-relaxed text-cinza">Toque em uma pizza para ver como ela é montada.</p>
       <ul className="mt-12 grid gap-x-14 gap-y-12 md:grid-cols-2">
         {flavors.map((flavor) => (
-          <li key={flavor.id}>
-            <Link href={`/cardapio/${flavor.slug}`} className="group flex items-center gap-6">
-              <div className="w-32 shrink-0 sm:w-44">
-                <PizzaDisc flavors={[flavor]} sizes="11rem" />
-              </div>
-              <div>
+          <li key={flavor.id} className="flex items-center gap-6">
+            <div className="w-32 shrink-0 sm:w-44">
+              <ReplayDisc flavor={flavor} sizes="11rem" />
+            </div>
+            <Link href={`/cardapio/${flavor.slug}`} className="group">
                 <h3 className="font-display text-3xl leading-tight italic underline-offset-4 group-hover:underline">{flavor.name}</h3>
                 <p className="mt-2 max-w-xs leading-relaxed text-cinza">{flavor.ingredients}</p>
-              </div>
             </Link>
           </li>
         ))}

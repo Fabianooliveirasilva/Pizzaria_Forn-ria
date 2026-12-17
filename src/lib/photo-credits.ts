@@ -26,4 +26,5 @@ export const photoCredits = [
   { file: "produtos/cannoli.webp", author: "jeffreyw", license: "CC BY 2.0", url: "https://www.flickr.com/photos/7927684@N03/5801163174" },
   { file: "produtos/petit-gateau.webp", author: "debbietingzon", license: "CC BY 2.0", url: "https://www.flickr.com/photos/32031278@N03/20982043798" },
   { file: "produtos/gelato.webp", author: "Ruth and Dave", license: "CC BY 2.0", url: "https://www.flickr.com/photos/95142644@N00/9688006629" },
+  { file: "abertura, processo e promoções (quadros de vídeo)", author: "Mixkit", license: "Mixkit Stock Video Free License", url: "https://mixkit.co/license/" },
 ] as const;

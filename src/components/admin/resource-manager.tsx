@@ -146,6 +146,49 @@ function Input({ field, value, error, onChange }: { field: Field; value: unknown
     );
   }
 
+  if (field.type === "multi") {
+    const selected = value as string[];
+    return (
+      <fieldset>
+        <legend className="mb-1 font-semibold">{field.label}</legend>
+        {field.help && <p className="mb-2 text-sm text-cinza">{field.help}</p>}
+        <div className="grid grid-cols-2 gap-x-4 sm:grid-cols-3">
+          {field.options.map((option) => (
+            <label key={option.value} className="flex min-h-11 items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-5 accent-pomodoro"
+                checked={selected.includes(option.value)}
+                onChange={(e) => onChange(e.target.checked ? [...selected, option.value] : selected.filter((v) => v !== option.value))}
+              />
+              {option.label}
+            </label>
+          ))}
+        </div>
+        {errorText}
+      </fieldset>
+    );
+  }
+
+  if (field.type === "quantities") {
+    const map = value as Record<string, string>;
+    return (
+      <fieldset>
+        <legend className="mb-1 font-semibold">{field.label}</legend>
+        {field.help && <p className="mb-2 text-sm text-cinza">{field.help}</p>}
+        <div className="grid gap-2 sm:grid-cols-2">
+          {field.options.map((option) => (
+            <label key={option.value} className="flex items-center gap-3 text-sm">
+              <input className={`${inputClass} w-20!`} inputMode="numeric" value={map[option.value] ?? "0"} onChange={(e) => onChange({ ...map, [option.value]: e.target.value })} />
+              {option.label}
+            </label>
+          ))}
+        </div>
+        {errorText}
+      </fieldset>
+    );
+  }
+
   if (field.type === "prices") {
     const prices = value as Record<string, string>;
     return (

@@ -25,10 +25,11 @@ export default function MontarPage({ searchParams }: Props) {
 }
 
 async function Builder({ searchParams }: Pick<Props, "searchParams">) {
-  const [{ sabor }, menu] = await Promise.all([searchParams, getMenu()]);
+  const [{ sabor, combo: comboSlug }, menu] = await Promise.all([searchParams, getMenu()]);
+  const combo = typeof comboSlug === "string" ? menu.combos.find((c) => c.slug === comboSlug && c.today) : undefined;
   if (menu.sizes.length === 0 || menu.doughs.length === 0) {
     return <p className="mx-auto max-w-7xl px-5 py-24">O montador está sendo atualizado. Volte em alguns minutos.</p>;
   }
   const initial = menu.flavors.find((f) => f.slug === sabor)?.id;
-  return <PizzaBuilder key={initial ?? ""} menu={menu} initialFlavorId={initial} />;
+  return <PizzaBuilder key={`${combo?.id}-${initial}`} menu={menu} initialFlavorId={initial} combo={combo} />;
 }

@@ -9,7 +9,7 @@ export type PricesBySize = Readonly<Record<string, number>>;
 
 export interface PizzaCatalog {
   sizes: ReadonlyArray<{ id: string; name: string; maxFlavors: number; active: boolean }>;
-  flavors: ReadonlyArray<{ id: string; name: string; available: boolean; prices: PricesBySize }>;
+  flavors: ReadonlyArray<{ id: string; name: string; available: boolean; prices: PricesBySize; groupId?: string }>;
   crusts: ReadonlyArray<{ id: string; name: string; active: boolean; prices: PricesBySize }>;
   doughs: ReadonlyArray<{ id: string; name: string; active: boolean }>;
 }
@@ -34,6 +34,8 @@ export class PricingError extends Error {
       | "INVALID_DOUGH"
       | "PRODUCT_UNAVAILABLE"
       | "INVALID_QUANTITY"
+      | "COMBO_UNAVAILABLE"
+      | "FLAVOR_NOT_IN_COMBO"
       | "EMPTY_ORDER",
     message: string,
   ) {

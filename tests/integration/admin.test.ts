@@ -74,6 +74,7 @@ describe("cadastros", () => {
     imageUrl: null,
     isAvailable: true,
     isFeatured: false,
+    toppings: ["molho-tomate", "mucarela"],
     prices: Object.fromEntries((await db.pizzaSize.findMany()).map((s) => [s.id, cents])),
   });
 

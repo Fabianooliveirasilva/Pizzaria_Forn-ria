@@ -52,6 +52,7 @@ enum OrderStatus {
 enum ItemKind {
   PIZZA
   PRODUCT
+  COMBO
 }
 
 model PizzaSize {
@@ -64,6 +65,7 @@ model PizzaSize {
   sortOrder   Int          @default(0)
   flavorPrices FlavorPrice[]
   crustPrices  CrustPrice[]
+  combos       Combo[]
 }
 
 model FlavorGroup {
@@ -71,6 +73,7 @@ model FlavorGroup {
   name      String   @unique @db.VarChar(40)
   sortOrder Int      @default(0)
   flavors   Flavor[]
+  combos    ComboGroup[]
 }
 
 model Flavor {
@@ -83,6 +86,8 @@ model Flavor {
   group       FlavorGroup   @relation(fields: [groupId], references: [id], onDelete: Restrict)
   isAvailable Boolean       @default(true)
   isFeatured  Boolean       @default(false)
+  /// chaves de src/lib/toppings.ts, na ordem em que caem na massa
+  toppings    String[]      @default([])
   sortOrder   Int           @default(0)
   deletedAt   DateTime?
   prices      FlavorPrice[]
@@ -150,6 +155,7 @@ model Product {
   sortOrder   Int         @default(0)
   deletedAt   DateTime?
   orderItems  OrderItem[]
+  combos      ComboProduct[]
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
@@ -255,6 +261,10 @@ model OrderItem {
   quantity        Int
   lineTotalCents  Int
   notes           String?           @db.VarChar(140)
+  comboId         String?
+  combo           Combo?            @relation(fields: [comboId], references: [id], onDelete: SetNull)
+  /// o que veio junto no combo, como era no momento da compra
+  includes        String[]          @default([])
   flavors         OrderItemFlavor[]
 
   @@index([orderId])
@@ -407,4 +417,45 @@ model Payment {
 model WebhookEvent {
   eventId   String   @id @db.VarChar(64)
   createdAt DateTime @default(now())
+}
+
+/// Uma pizza do tamanho definido + itens inclusos, por um preço fechado.
+model Combo {
+  id          String         @id @default(cuid())
+  slug        String         @unique @db.VarChar(80)
+  name        String         @db.VarChar(80)
+  description String         @db.VarChar(300)
+  imageUrl    String?        @db.VarChar(300)
+  sizeId      String
+  size        PizzaSize      @relation(fields: [sizeId], references: [id], onDelete: Restrict)
+  priceCents  Int
+  /// dias da semana (0 = domingo) em que vale; vazio = todos
+  days        Int[]          @default([])
+  active      Boolean        @default(true)
+  sortOrder   Int            @default(0)
+  deletedAt   DateTime?
+  groups      ComboGroup[]
+  items       ComboProduct[]
+  orderItems  OrderItem[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model ComboGroup {
+  comboId String
+  combo   Combo       @relation(fields: [comboId], references: [id], onDelete: Cascade)
+  groupId String
+  group   FlavorGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([comboId, groupId])
+}
+
+model ComboProduct {
+  comboId   String
+  combo     Combo   @relation(fields: [comboId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity  Int
+
+  @@id([comboId, productId])
 }

@@ -34,7 +34,7 @@ export function VideoSection() {
   }
 
   return (
-    <section id="forno" aria-labelledby="forno-titulo" className="relative isolate overflow-hidden text-farinha">
+    <section id="forno" aria-labelledby="forno-titulo" className="relative isolate overflow-hidden bg-carvao text-farinha">
       <video
         ref={ref}
         className="absolute inset-0 -z-10 size-full object-cover"
@@ -51,14 +51,13 @@ export function VideoSection() {
         <source src="/videos/forno.mp4" type="video/mp4" />
       </video>
       <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-preto via-preto/65 to-preto/30" />
-      <div className="mx-auto flex min-h-[80svh] max-w-7xl flex-col justify-end px-5 py-14">
+      <div className="mx-auto flex min-h-[70svh] max-w-7xl flex-col justify-end px-5 py-14">
         <h2 id="forno-titulo" className="max-w-[14ch] font-display text-[clamp(2.75rem,7vw,6rem)] leading-none font-medium">
           Primeiro o tempo, depois o fogo.
         </h2>
         <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
           <p className="max-w-md leading-relaxed">
-            A massa descansa devagar antes de ser aberta à mão. No forno a lenha, a borda cresce e ganha as manchas
-            escuras que são a marca do fogo direto.
+            Da farinha à mesa: a massa descansa dois dias, é aberta à mão e assa em segundos no fogo direto.
           </p>
           <button
             type="button"

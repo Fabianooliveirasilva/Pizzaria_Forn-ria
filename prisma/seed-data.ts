@@ -14,21 +14,21 @@ export const groups = [
 ];
 
 export const flavors = [
-  { slug: "margherita", group: "Tradicionais", name: "Margherita", ingredients: "Molho de tomate, muçarela fresca e manjericão.", image: "margherita", featured: true },
-  { slug: "calabresa", group: "Tradicionais", name: "Calabresa", ingredients: "Molho de tomate, muçarela, calabresa, cebola e azeitona.", image: "calabresa" },
-  { slug: "mucarela", group: "Tradicionais", name: "Muçarela", ingredients: "Molho de tomate, muçarela e orégano.", image: "mucarela" },
-  { slug: "bacon-cebola-roxa", group: "Tradicionais", name: "Bacon e cebola roxa", ingredients: "Molho de tomate, muçarela, bacon, cebola roxa e azeitona.", image: "bacon-cebola", featured: true },
-  { slug: "parma-rucula", group: "Especiais", name: "Parma e rúcula", ingredients: "Presunto de Parma, rúcula, tomate-cereja e lascas de parmesão.", image: "parma-rucula", featured: true },
-  { slug: "funghi-linguica", group: "Especiais", name: "Funghi e linguiça", ingredients: "Molho branco, muçarela, cogumelos e linguiça artesanal.", image: "funghi", featured: true },
-  { slug: "chocolate", group: "Doces", name: "Chocolate", ingredients: "Chocolate ao leite sobre massa assada.", image: "chocolate" },
-  { slug: "portuguesa", group: "Tradicionais", name: "Portuguesa", ingredients: "Molho de tomate, muçarela, presunto, ovo, cebola e azeitona preta.", image: "portuguesa" },
-  { slug: "pepperoni", group: "Tradicionais", name: "Pepperoni", ingredients: "Molho de tomate, muçarela e pepperoni.", image: "pepperoni" },
-  { slug: "frango-cebola-roxa", group: "Tradicionais", name: "Frango com cebola roxa", ingredients: "Molho de tomate, muçarela, frango, cebola roxa e cheiro-verde.", image: "frango-cebola-roxa" },
-  { slug: "vegetariana", group: "Especiais", name: "Vegetariana", ingredients: "Molho de tomate, muçarela, abobrinha, pimentão, cogumelos e tomate-cereja.", image: "vegetariana" },
-  { slug: "chocolate-morango", group: "Doces", name: "Chocolate com morango", ingredients: "Chocolate ao leite, morangos frescos e fios de chocolate branco.", image: "chocolate-morango" },
-  { slug: "chocolate-confete", group: "Doces", name: "Chocolate com confete", ingredients: "Chocolate ao leite coberto de confeitos coloridos.", image: "chocolate-confete" },
-  { slug: "chocolate-marshmallow", group: "Doces", name: "Chocolate com marshmallow", ingredients: "Chocolate ao leite com marshmallows tostados.", image: "chocolate-marshmallow" },
-  { slug: "banana-canela", group: "Doces", name: "Banana com canela", ingredients: "Banana, muçarela, açúcar e canela.", image: "banana-canela" },
+  { slug: "margherita", group: "Tradicionais", name: "Margherita", ingredients: "Molho de tomate, muçarela fresca e manjericão.", image: "margherita", featured: true, toppings: ["molho-tomate", "mucarela", "tomate-cereja", "manjericao"] },
+  { slug: "calabresa", group: "Tradicionais", name: "Calabresa", ingredients: "Molho de tomate, muçarela, calabresa, cebola e azeitona.", image: "calabresa", toppings: ["molho-tomate", "mucarela", "calabresa", "cebola", "azeitona"] },
+  { slug: "mucarela", group: "Tradicionais", name: "Muçarela", ingredients: "Molho de tomate, muçarela e orégano.", image: "mucarela", toppings: ["molho-tomate", "mucarela", "oregano"] },
+  { slug: "bacon-cebola-roxa", group: "Tradicionais", name: "Bacon e cebola roxa", ingredients: "Molho de tomate, muçarela, bacon, cebola roxa e azeitona.", image: "bacon-cebola", featured: true, toppings: ["molho-tomate", "mucarela", "bacon", "cebola-roxa", "azeitona"] },
+  { slug: "parma-rucula", group: "Especiais", name: "Parma e rúcula", ingredients: "Presunto de Parma, rúcula, tomate-cereja e lascas de parmesão.", image: "parma-rucula", featured: true, toppings: ["molho-tomate", "mucarela", "parma", "rucula", "tomate-cereja", "parmesao"] },
+  { slug: "funghi-linguica", group: "Especiais", name: "Funghi e linguiça", ingredients: "Molho branco, muçarela, cogumelos e linguiça artesanal.", image: "funghi", featured: true, toppings: ["molho-branco", "mucarela", "cogumelo", "linguica"] },
+  { slug: "chocolate", group: "Doces", name: "Chocolate", ingredients: "Chocolate ao leite sobre massa assada.", image: "chocolate", toppings: ["base-chocolate", "chocolate-branco"] },
+  { slug: "portuguesa", group: "Tradicionais", name: "Portuguesa", ingredients: "Molho de tomate, muçarela, presunto, ovo, cebola e azeitona preta.", image: "portuguesa", toppings: ["molho-tomate", "mucarela", "presunto", "ovo", "cebola", "azeitona"] },
+  { slug: "pepperoni", group: "Tradicionais", name: "Pepperoni", ingredients: "Molho de tomate, muçarela e pepperoni.", image: "pepperoni", toppings: ["molho-tomate", "mucarela", "pepperoni", "oregano"] },
+  { slug: "frango-cebola-roxa", group: "Tradicionais", name: "Frango com cebola roxa", ingredients: "Molho de tomate, muçarela, frango, cebola roxa e cheiro-verde.", image: "frango-cebola-roxa", toppings: ["molho-tomate", "mucarela", "frango", "cebola-roxa", "cheiro-verde"] },
+  { slug: "vegetariana", group: "Especiais", name: "Vegetariana", ingredients: "Molho de tomate, muçarela, abobrinha, pimentão, cogumelos e tomate-cereja.", image: "vegetariana", toppings: ["molho-tomate", "mucarela", "abobrinha", "pimentao", "cogumelo", "tomate-cereja"] },
+  { slug: "chocolate-morango", group: "Doces", name: "Chocolate com morango", ingredients: "Chocolate ao leite, morangos frescos e fios de chocolate branco.", image: "chocolate-morango", toppings: ["base-chocolate", "morango", "chocolate-branco"] },
+  { slug: "chocolate-confete", group: "Doces", name: "Chocolate com confete", ingredients: "Chocolate ao leite coberto de confeitos coloridos.", image: "chocolate-confete", toppings: ["base-chocolate", "confete"] },
+  { slug: "chocolate-marshmallow", group: "Doces", name: "Chocolate com marshmallow", ingredients: "Chocolate ao leite com marshmallows tostados.", image: "chocolate-marshmallow", toppings: ["base-chocolate", "marshmallow"] },
+  { slug: "banana-canela", group: "Doces", name: "Banana com canela", ingredients: "Banana, muçarela, açúcar e canela.", image: "banana-canela", toppings: ["mucarela", "banana", "canela"] },
 ];
 
 export const crusts = ["Catupiry", "Cheddar", "Chocolate"];
@@ -72,3 +72,11 @@ export const storeSettings = {
   minOrderCents: 4000,
   prepMinutes: 40,
 };
+
+// Combos de demonstração: uma pizza + itens, preço fechado. days vazio = todo dia (0 = domingo).
+export const combos = [
+  { slug: "combo-casal", name: "Combo Casal", description: "Pizza média de até 2 sabores tradicionais e 2 refrigerantes.", image: "/images/promo/mesa.webp", size: "Média", groups: ["Tradicionais"], items: [["refrigerante-lata", 2]], priceCents: 5490, days: [] },
+  { slug: "combo-familia", name: "Combo Família", description: "Pizza família de até 4 sabores, tradicionais ou especiais, e 4 refrigerantes.", image: "/images/promo/inteira.webp", size: "Família", groups: ["Tradicionais", "Especiais"], items: [["refrigerante-lata", 4]], priceCents: 8990, days: [] },
+  { slug: "quarta-do-pepperoni", name: "Quarta da grande", description: "Só às quartas: pizza grande tradicional e um tiramisù.", image: "/images/promo/pepperoni.webp", size: "Grande", groups: ["Tradicionais"], items: [["tiramisu", 1]], priceCents: 6490, days: [3] },
+  { slug: "doce-fim-de-semana", name: "Doce de fim de semana", description: "Sexta a domingo: pizza broto doce e um gelato.", image: "/images/promo/borda.webp", size: "Broto", groups: ["Doces"], items: [["gelato", 1]], priceCents: 3990, days: [5, 6, 0] },
+] as const;

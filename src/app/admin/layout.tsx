@@ -6,6 +6,7 @@ export const metadata: Metadata = { title: { default: "Painel", template: "%s | 
 const links = [
   ["", "Resumo"],
   ["/pedidos", "Pedidos"],
+  ["/combos", "Combos"],
   ["/sabores", "Sabores"],
   ["/grupos", "Grupos"],
   ["/tamanhos", "Tamanhos"],

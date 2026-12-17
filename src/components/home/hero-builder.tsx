@@ -22,12 +22,12 @@ export function HeroBuilder({ flavors }: { flavors: [Flavor, Flavor, ...Flavor[]
   }
 
   return (
-    <section className="overflow-hidden bg-verde text-farinha">
+    <section id="meio-a-meio" className="overflow-hidden bg-verde text-farinha">
       <div className={heroGrid}>
         <HeroCopy />
         <figure className="hero-disc mx-auto w-full max-w-[min(34rem,calc(100svh-15rem))] min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <div className="rounded-full bg-farinha p-2 sm:p-3">
-            <PizzaDisc flavors={whole ? [left] : [left, right]} sizes="(min-width: 1024px) 40rem, 92vw" priority animate={changed} />
+            <PizzaDisc flavors={whole ? [left] : [left, right]} sizes="(min-width: 1024px) 40rem, 92vw" animate={changed} />
           </div>
           <figcaption aria-live="polite" className="mt-5 text-center font-display text-2xl italic">
             {whole ? `${left.name} inteira` : `Meio ${left.name.toLowerCase()}, meio ${right.name.toLowerCase()}`}

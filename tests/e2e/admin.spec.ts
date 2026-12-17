@@ -21,7 +21,7 @@ async function asCustomer(request: APIRequestContext) {
   expect(response.status()).toBe(200);
 }
 
-const resources = ["flavors", "sizes", "crusts", "doughs", "groups", "products", "categories", "coupons", "zones"];
+const resources = ["combos", "flavors", "sizes", "crusts", "doughs", "groups", "products", "categories", "coupons", "zones"];
 const endpoints: Array<[string, string]> = [
   ...resources.flatMap((r): Array<[string, string]> => [["GET", r], ["POST", r], ["PATCH", `${r}/x`], ["DELETE", `${r}/x`]]),
   ["GET", "orders"],

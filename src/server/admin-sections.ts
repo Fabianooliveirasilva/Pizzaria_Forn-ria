@@ -2,6 +2,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { Field } from "@/components/admin/fields";
 import { formatBRL } from "@/lib/money";
+import { toppingKeys, toppingLabels } from "@/lib/toppings";
 import { resources } from "./admin-resources";
 
 type Row = Record<string, unknown> & { id: string };
@@ -25,7 +26,43 @@ const lowest = (prices: unknown) => {
   return values.length ? `a partir de ${formatBRL(Math.min(...values))}` : "sem preço";
 };
 
+const DAYS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+
 export const sections: Record<string, Section> = {
+  combos: {
+    title: "Combos e promoções",
+    noun: "combo",
+    resource: "combos",
+    fields: async (db) => [
+      name,
+      { key: "description", label: "Descrição", type: "textarea" },
+      { key: "imageUrl", label: "Foto do carrossel (horizontal)", type: "image" },
+      { key: "sizeId", label: "Tamanho da pizza", type: "select", options: options(await db.pizzaSize.findMany({ orderBy: { sortOrder: "asc" } })) },
+      { key: "groupIds", label: "Grupos de sabores permitidos", type: "multi", options: options(await db.flavorGroup.findMany({ orderBy: { sortOrder: "asc" } })) },
+      {
+        key: "items",
+        label: "Itens inclusos",
+        type: "quantities",
+        options: options(await db.product.findMany({ where: { deletedAt: null }, orderBy: { name: "asc" } })),
+        help: "Quantidade de cada item; 0 = não incluso.",
+      },
+      { key: "priceCents", label: "Preço do combo (R$)", type: "money" },
+      {
+        key: "days",
+        label: "Dias da promoção",
+        type: "multi",
+        numeric: true,
+        options: DAYS.map((label, value) => ({ value: String(value), label })),
+        help: "Nenhum marcado = todos os dias.",
+      },
+      active,
+      order,
+    ],
+    describe: (r) => [
+      String(r.name),
+      `${formatBRL(Number(r.priceCents))}, ${(r.days as number[]).length ? (r.days as number[]).map((d) => DAYS[d]).join(", ") : "todos os dias"}. ${state(r.active)}`,
+    ],
+  },
   sabores: {
     title: "Sabores",
     noun: "sabor",
@@ -38,6 +75,13 @@ export const sections: Record<string, Section> = {
       { key: "imageUrl", label: "Foto vista de cima", type: "image" },
       { key: "isAvailable", label: "Disponível para pedir", type: "bool" },
       { key: "isFeatured", label: "Destaque na página inicial", type: "bool" },
+      {
+        key: "toppings",
+        label: "Ingredientes da animação",
+        type: "multi",
+        options: toppingKeys.map((k) => ({ value: k, label: toppingLabels[k] })),
+        help: "Marque a base (molho ou chocolate) e o que cai por cima.",
+      },
       order,
     ],
     describe: (r) => [String(r.name), `${r.isAvailable ? "Disponível" : "Em falta"}, ${lowest(r.prices)}${r.isFeatured ? ", destaque" : ""}`],

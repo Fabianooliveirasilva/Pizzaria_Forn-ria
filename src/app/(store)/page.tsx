@@ -1,19 +1,27 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HeroBuilder } from "@/components/home/hero-builder";
-import { HeroCopy, heroGrid } from "@/components/home/hero-copy";
+import { HomeHero } from "@/components/home/home-hero";
+import { Process } from "@/components/home/process";
+import { PromoCarousel, type Slide } from "@/components/home/promo-carousel";
 import { RestaurantJsonLd } from "@/components/home/restaurant-jsonld";
 import { Flavors, MenuShortcuts, Sizes, StoreInfo } from "@/components/home/sections";
 import { VideoSection } from "@/components/home/video-section";
+import { comboDays } from "@/components/menu/combo-list";
 import { getMenu, getStore } from "@/server/storefront";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
-    <Suspense fallback={<HomeFallback />}>
-      <HomeContent />
-    </Suspense>
+    <>
+      {/* foto e vídeo não dependem do banco: chegam no primeiro HTML */}
+      <HomeHero />
+      <VideoSection />
+      <Suspense fallback={<HomeFallback />}>
+        <HomeContent />
+      </Suspense>
+    </>
   );
 }
 
@@ -26,22 +34,42 @@ async function HomeContent() {
   const [first, second, ...rest] = featured;
   const groups = [...new Set(menu.flavors.map((f) => f.group)), ...menu.categories.map((c) => c.name)];
 
+  // promoções do dia primeiro, depois os combos de sempre, depois os cupons
+  const slides: Slide[] = [
+    ...menu.combos
+      .filter((c) => c.today && c.imageUrl)
+      .sort((a, b) => b.days.length - a.days.length)
+      .map((c) => ({
+        id: c.id,
+        tag: c.days.length ? `Promoção de hoje · ${comboDays(c.days).toLowerCase()}` : "Combo",
+        title: c.name,
+        text: c.description,
+        imageUrl: c.imageUrl!,
+        priceCents: c.priceCents,
+        regularCents: c.regularCents,
+        href: `/montar?combo=${c.slug}`,
+        cta: "Montar este combo",
+      })),
+    ...store.coupons.map((coupon) => ({
+      id: coupon.code,
+      tag: "Cupom",
+      title: `Use ${coupon.code}`,
+      text: coupon.description,
+      imageUrl: "/images/processo/cobertura.webp",
+      href: "/cardapio",
+      cta: "Ver cardápio",
+    })),
+  ];
+
   return (
     <>
       <RestaurantJsonLd store={store} />
-      {first && second ? (
-        <HeroBuilder flavors={[first, second, ...rest]} />
-      ) : (
-        <section className="bg-verde text-farinha">
-          <div className={heroGrid}>
-            <HeroCopy />
-          </div>
-        </section>
-      )}
+      <PromoCarousel slides={slides} />
       {featured.length > 0 && <Flavors flavors={featured} />}
+      <MenuShortcuts groups={menu.combos.length ? ["Combos", ...groups] : groups} coupons={[]} />
+      <Process />
+      {first && second && <HeroBuilder flavors={[first, second, ...rest]} />}
       <Sizes sizes={menu.sizes} pricingMode={store.pricingMode} />
-      <VideoSection />
-      <MenuShortcuts groups={groups} coupons={store.coupons} />
       <StoreInfo store={store} />
     </>
   );
@@ -49,11 +77,8 @@ async function HomeContent() {
 
 function HomeFallback() {
   return (
-    <section className="min-h-screen bg-verde text-farinha" aria-busy="true">
-      <div className={heroGrid}>
-        <HeroCopy />
-        <div aria-hidden className="mx-auto aspect-square w-full max-w-[min(34rem,calc(100svh-15rem))] rounded-full bg-farinha/10 lg:col-start-2 lg:row-start-1" />
-      </div>
-    </section>
+    <div aria-busy="true" className="min-h-[min(78svh,40rem)] bg-preto">
+      <span className="sr-only">Carregando promoções e cardápio</span>
+    </div>
   );
 }

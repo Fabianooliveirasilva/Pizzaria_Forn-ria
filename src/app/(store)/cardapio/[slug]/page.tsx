@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { PizzaDisc } from "@/components/builder/pizza-disc";
+import { ReplayDisc } from "@/components/builder/replay-disc";
 import { formatBRL } from "@/lib/money";
 import { getMenu } from "@/server/storefront";
 
@@ -35,7 +35,8 @@ async function FlavorContent({ params }: Pick<Props, "params">) {
   return (
     <article className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 lg:grid-cols-2">
       <div className="mx-auto w-full max-w-md">
-        <PizzaDisc flavors={[flavor]} sizes="(min-width: 1024px) 28rem, 90vw" priority />
+        <ReplayDisc flavor={flavor} sizes="(min-width: 1024px) 28rem, 90vw" priority autoplay />
+        <p className="mt-3 text-center text-sm text-cinza">Toque na pizza para ver a montagem de novo.</p>
       </div>
       <div>
         <Link href="/cardapio" className="inline-flex min-h-11 items-center underline underline-offset-4">

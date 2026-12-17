@@ -83,6 +83,7 @@ function OrderCard({ order, onChange }: { order: AdminOrder; onChange: (message:
               {item.quantity}× {item.name}
             </p>
             {item.flavors.length > 0 && <p className="text-sm">{item.flavors.join(", ")}</p>}
+            {item.includes.length > 0 && <p className="text-sm">Inclui {item.includes.join(", ")}</p>}
             {item.doughName && (
               <p className="text-sm text-cinza">
                 Massa {item.doughName.toLowerCase()}

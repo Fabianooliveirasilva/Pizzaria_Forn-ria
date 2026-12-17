@@ -7,7 +7,7 @@ import { getStore } from "@/server/storefront";
 const links = [
   { href: "/cardapio", label: "Cardápio" },
   { href: "/montar", label: "Monte a sua" },
-  { href: "/#tamanhos", label: "Tamanhos", wide: true },
+  { href: "/#como-fazemos", label: "Como fazemos", wide: true },
   { href: "/#informacoes", label: "Horários", wide: true },
   { href: "/conta", label: "Conta" },
 ];

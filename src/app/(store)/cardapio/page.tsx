@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { PizzaDisc } from "@/components/builder/pizza-disc";
+import { ReplayDisc } from "@/components/builder/replay-disc";
+import { ComboList } from "@/components/menu/combo-list";
 import { AddProductButton } from "@/components/cart/add-product-button";
 import { CategoryNav } from "@/components/menu/category-nav";
 import { formatBRL } from "@/lib/money";
@@ -34,13 +35,19 @@ async function MenuContent() {
   const menu = await getMenu();
   const groups = [...new Set(menu.flavors.map((f) => f.group))];
   const categories = menu.categories.filter((c) => c.products.length > 0);
-  const nav = [...groups, ...categories.map((c) => c.name)].map((label) => ({ id: slugify(label), label }));
+  const nav = [...(menu.combos.length ? ["Combos"] : []), ...groups, ...categories.map((c) => c.name)].map((label) => ({ id: slugify(label), label }));
 
   if (nav.length === 0) return <p className={section}>O cardápio está sendo atualizado. Volte em alguns minutos.</p>;
 
   return (
     <>
       <CategoryNav items={nav} />
+      {menu.combos.length > 0 && (
+        <section id="combos" className={section}>
+          <h2 className="font-display text-4xl font-medium">Combos</h2>
+          <ComboList combos={menu.combos} />
+        </section>
+      )}
       {groups.map((group) => (
         <section key={group} id={slugify(group)} className={section}>
           <h2 className="font-display text-4xl font-medium">{group}</h2>
@@ -83,12 +90,11 @@ async function MenuContent() {
 function FlavorItem({ flavor, sizes }: { flavor: MenuFlavor; sizes: Array<{ id: string }> }) {
   const prices = sizes.flatMap((s) => flavor.prices[s.id] ?? []);
   return (
-    <li>
-      <Link href={`/cardapio/${flavor.slug}`} className="group flex items-center gap-5">
-        <div className={`w-28 shrink-0 sm:w-36 ${flavor.available ? "" : "grayscale"}`}>
-          <PizzaDisc flavors={[flavor]} sizes="9rem" />
-        </div>
-        <div>
+    <li className="flex items-center gap-5">
+      <div className={`w-28 shrink-0 sm:w-36 ${flavor.available ? "" : "grayscale"}`}>
+        <ReplayDisc flavor={flavor} sizes="9rem" />
+      </div>
+      <Link href={`/cardapio/${flavor.slug}`} className="group">
           <h3 className="font-display text-2xl italic underline-offset-4 group-hover:underline sm:text-3xl">{flavor.name}</h3>
           <p className="mt-1 leading-relaxed text-cinza">{flavor.ingredients}</p>
           {!flavor.available ? (
@@ -96,7 +102,6 @@ function FlavorItem({ flavor, sizes }: { flavor: MenuFlavor; sizes: Array<{ id: 
           ) : (
             prices.length > 0 && <p className="mt-2 font-semibold tabular-nums">A partir de {formatBRL(Math.min(...prices))}</p>
           )}
-        </div>
       </Link>
     </li>
   );

@@ -25,7 +25,7 @@ Fornéria, estilo italiano, São José dos Campos (SP).
 - Sem remoção de ingredientes nem adicionais na v1.
 
 ## Outros itens
-Bebidas e sobremesas como produtos simples. Sem combos. O cardápio de demonstração tem 15 sabores, 5 bebidas e 5 sobremesas.
+Bebidas e sobremesas como produtos simples. O cardápio de demonstração tem 15 sabores, 5 bebidas e 5 sobremesas.
 
 ## Operação
 Entrega (taxa e pedido mínimo por zona/loja) e retirada (sem mínimo). Pagamento na entrega: dinheiro (com troco) ou cartão.
@@ -37,3 +37,11 @@ Ligado por `PAYMENT_SIMULATION=true`.
 ## Fontes
 - Tamanhos: https://valorfinal.com.br/guia/tamanhos-de-pizza-quantas-fatias
 - Meio a meio: https://redeondadigital.com.br/amazonas/procon-am-alerta-para-regras-de-cobranca-da-pizza-de-dois-sabores
+
+## Combos e promoções (pedido em 2026-12-16; antes fora do escopo)
+- Combo = uma pizza de tamanho fixo, com sabores de grupos permitidos, + itens inclusos, por **preço fechado**.
+- Borda recheada é cobrada à parte; massa à escolha. O limite de sabores é o do tamanho.
+- Promoção do dia = combo com dias da semana marcados (horário de São Paulo); sem dias, vale sempre.
+- O carrossel da home mostra as promoções de hoje, os combos e os cupons públicos. "Separado" = pizza permitida mais barata + itens.
+- Combos de demonstração: Casal (média + 2 refri, R$ 54,90), Família (família + 4 refri, R$ 89,90),
+  Quarta da grande (grande + tiramisù, quartas, R$ 64,90), Doce de fim de semana (broto doce + gelato, sex a dom, R$ 39,90).

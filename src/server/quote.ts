@@ -1,7 +1,9 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { QuoteRequest } from "@/schemas/quote";
 import { toPizzaCatalog } from "./catalog-map";
-import { pizzaCatalogQuery } from "./catalog-query";
+import { comboQuery, pizzaCatalogQuery } from "./catalog-query";
+import { priceCombo } from "./combo-pricing";
+import { toComboRule } from "./catalog-map";
 import { pricePizza, PricingError } from "./pizza-pricing";
 import { computeTotals, type CouponRejection, evaluateCoupon, priceProduct } from "./pricing";
 
@@ -27,20 +29,27 @@ export class CartItemError extends PricingError {
 export async function quoteCart(db: PrismaClient, input: QuoteRequest, now: Date) {
   const fulfillment = input.fulfillment ?? "PICKUP";
   const productIds = input.items.flatMap((i) => (i.kind === "PRODUCT" ? [i.productId] : []));
+  const comboIds = input.items.flatMap((i) => (i.kind === "COMBO" ? [i.comboId] : []));
   const code = input.couponCode?.toUpperCase();
 
-  const [rows, settings, products, coupon, zone] = await Promise.all([
+  const [rows, settings, products, coupon, zone, combos] = await Promise.all([
     pizzaCatalogQuery(db),
     db.storeSettings.findUniqueOrThrow({ where: { id: 1 } }),
     db.product.findMany({ where: { id: { in: productIds }, deletedAt: null, category: { active: true } } }),
     code ? db.coupon.findUnique({ where: { code } }) : null,
     input.neighborhood ? db.deliveryZone.findFirst({ where: { active: true, neighborhoods: { has: input.neighborhood } } }) : null,
+    comboIds.length ? comboQuery(db, comboIds) : [],
   ]);
   const catalog = toPizzaCatalog(rows);
 
   const items = input.items.map((item, index) => {
     try {
       if (item.kind === "PIZZA") return { kind: item.kind, ...pricePizza(catalog, item, settings.pricingMode) };
+      if (item.kind === "COMBO") {
+        const combo = combos.find((c) => c.id === item.comboId);
+        if (!combo) throw new PricingError("COMBO_UNAVAILABLE", "Este combo não está mais disponível.");
+        return { kind: item.kind, ...priceCombo(catalog, toComboRule(combo), item, now) };
+      }
       const product = products.find((p) => p.id === item.productId);
       return { kind: item.kind, ...priceProduct(product && { ...product, available: product.isAvailable }, item.quantity) };
     } catch (error) {

@@ -23,7 +23,7 @@ const clock = new Intl.DateTimeFormat("en-US", {
   hourCycle: "h23",
 });
 
-function localNow(date: Date) {
+export function localNow(date: Date) {
   const parts = Object.fromEntries(clock.formatToParts(date).map((p) => [p.type, p.value]));
   const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.weekday!);
   return { day, time: `${parts.hour}:${parts.minute}` };

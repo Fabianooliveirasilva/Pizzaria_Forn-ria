@@ -4,7 +4,9 @@ import { parseBRL } from "@/lib/money";
 export type Field =
   | { key: string; label: string; type: "text" | "textarea" | "int" | "optionalInt" | "money" | "bool" | "list" | "image" | "datetime" | "couponValue"; help?: string }
   | { key: string; label: string; type: "select"; options: Array<{ value: string; label: string }>; help?: string }
-  | { key: string; label: string; type: "prices"; sizes: Array<{ id: string; name: string }>; help?: string };
+  | { key: string; label: string; type: "prices"; sizes: Array<{ id: string; name: string }>; help?: string }
+  | { key: string; label: string; type: "multi"; options: Array<{ value: string; label: string }>; numeric?: boolean; help?: string }
+  | { key: string; label: string; type: "quantities"; options: Array<{ value: string; label: string }>; help?: string };
 
 export type Draft = Record<string, unknown>;
 
@@ -29,6 +31,12 @@ export function toDraft(fields: Field[], record?: Record<string, unknown>): Draf
         }
         case "list":
           return [field.key, Array.isArray(value) ? value.join("\n") : ""];
+        case "multi":
+          return [field.key, Array.isArray(value) ? value.map(String) : []];
+        case "quantities": {
+          const map = (value ?? {}) as Record<string, number>;
+          return [field.key, Object.fromEntries(field.options.map((o) => [o.value, String(map[o.value] ?? 0)]))];
+        }
         case "datetime":
           return [field.key, localDate(value)];
         case "image":
@@ -69,6 +77,10 @@ export function fromDraft(fields: Field[], draft: Draft): Record<string, unknown
               }),
             ),
           ];
+        case "multi":
+          return [field.key, field.numeric ? (value as string[]).map(Number) : value];
+        case "quantities":
+          return [field.key, Object.fromEntries(Object.entries(value as Record<string, string>).map(([k, v]) => [k, number(v || "0")]))];
         case "list":
           return [field.key, String(value).split(/[\n,]/).map((s) => s.trim()).filter(Boolean)];
         case "datetime":

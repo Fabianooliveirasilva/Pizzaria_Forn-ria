@@ -14,3 +14,17 @@ export async function pizzaCatalogQuery(db: PrismaClient) {
   ]);
   return { sizes, flavors, crusts, doughs };
 }
+
+export async function comboQuery(db: PrismaClient, ids?: string[]) {
+  return db.combo.findMany({
+    where: { deletedAt: null, ...(ids && { id: { in: ids } }) },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    include: {
+      size: true,
+      groups: { include: { group: true } },
+      items: { include: { product: { include: { category: true } } } },
+    },
+  });
+}
+
+export type ComboRow = Awaited<ReturnType<typeof comboQuery>>[number];

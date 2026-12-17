@@ -35,3 +35,15 @@ Fotos obtidas via Openverse, recortadas, redimensionadas e com luz e cor ajustad
 
 Montagem de clipes do Mixkit (Stock Video Free License): [42464](https://mixkit.co/free-stock-video/cook-mixing-flour-for-a-dough-42464/), [42469](https://mixkit.co/free-stock-video/chef-shaping-a-pizza-42469/), [42474](https://mixkit.co/free-stock-video/smearing-sauce-on-the-pizza-42474/), [44008](https://mixkit.co/free-stock-video/waiter-serving-a-pizza-at-a-table-44008/).
 O poster é um quadro da montagem.
+
+## Quadros de vídeo (`public/images/casa/abertura.webp`, `processo/*`, `promo/*`)
+
+Quadros em 1920×1080 de clipes do Mixkit (Stock Video Free License), com leve ajuste de contraste e cor:
+[44008](https://mixkit.co/free-stock-video/waiter-serving-a-pizza-at-a-table-44008/) (abertura),
+[42464](https://mixkit.co/free-stock-video/cook-mixing-flour-for-a-dough-42464/), 42466, [1669](https://mixkit.co/free-stock-video/a-chef-covering-dough-with-flour-1669/),
+[42469](https://mixkit.co/free-stock-video/chef-shaping-a-pizza-42469/), [42474](https://mixkit.co/free-stock-video/smearing-sauce-on-the-pizza-42474/) (processo),
+[44001](https://mixkit.co/free-stock-video/close-up-shot-of-a-pepperoni-pizza-44001/), [44007](https://mixkit.co/free-stock-video/man-and-woman-taking-a-slice-of-pizza-44007/),
+[42487](https://mixkit.co/free-stock-video/pizza-while-someone-takes-a-slice-42487/), [44006](https://mixkit.co/free-stock-video/pepperoni-pizza-in-a-close-up-shot-44006/) (promoções).
+
+Os ingredientes da animação de montagem são desenhos próprios em SVG (`src/components/builder/topping-art.tsx`).
+

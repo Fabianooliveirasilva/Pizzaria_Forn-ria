@@ -142,6 +142,7 @@ export function OrderTracker({ token, initial, simulation }: { token: string; in
                   {item.quantity}× {item.name}
                 </p>
                 {item.flavors.length > 0 && <p>{item.flavors.map((f) => f.name).join(", ")}</p>}
+                {item.includes.length > 0 && <p>Inclui {item.includes.join(", ")}</p>}
                 {item.doughName && (
                   <p className="text-cinza">
                     Massa {item.doughName.toLowerCase()}
