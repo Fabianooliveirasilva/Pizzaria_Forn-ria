@@ -23,6 +23,8 @@
 
 - Ajuste: foto de abertura mais baixa, para o vídeo (que toca ao entrar na tela) e o carrossel aparecerem já na primeira tela.
 
+- Etapa 10 (segurança): auditoria OWASP + revisão independente; 7 achados corrigidos, 2 aceitos e documentados; cabeçalhos de segurança e CSP. Ver docs/SECURITY.md.
+
 ## Medições (Lighthouse 12, mobile, local, mediana de 3, 2026-12-16, antes do cardápio ampliado)
 | Página | Performance | Acessibilidade | Boas práticas | SEO | LCP | CLS |
 |---|---|---|---|---|---|---|
@@ -42,7 +44,8 @@ JS por página: ~160 KB transferidos, quase todo do próprio Next/React; a meta 
 - Painel: um horário de funcionamento por dia; fotos enviadas ficam no disco local (`UPLOAD_DIR`).
 
 ## Próximo
-- Etapa 10: auditoria de segurança.
+- Etapa 11: QA completo (cross-browser, mobile, exploratório). Etapa 12: desempenho e acessibilidade. Etapa 13: entrega.
 
 ## Ambiente
 - Usar pnpm 10 (`npm i -g pnpm@10`).
+- `pnpm start` (produção) recusa o `BETTER_AUTH_SECRET` de exemplo do `.env`: gere um com `openssl rand -base64 48`.

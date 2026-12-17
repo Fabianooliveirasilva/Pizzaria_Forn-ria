@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from "vitest";
-import type { PrismaClient } from "@/generated/prisma/client";
+import { PrismaClient } from "@/generated/prisma/client";
 import { advanceOrder } from "@/server/admin";
 import { cancelOrder, createOrder, getOrderView } from "@/server/orders";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { handlePaymentEvent, signEvent, simulatePayment } from "@/server/payments";
 import { freshDb } from "./fresh-db";
 
@@ -104,5 +105,35 @@ describe("pagamento simulado", () => {
     await deliver(event(payment.providerId));
     expect(await advanceOrder(db, order.id, "RECEIVED", "CANCELED")).toBe("OK");
     expect(await statusOf(order.id)).toBe("REFUNDED");
+  });
+
+  it("cancelamento que chega no meio do processamento de um pagamento nunca deixa pedido cancelado e pago", async () => {
+    const { token, order, payment } = await place();
+    // um segundo cliente de banco faz o papel do cliente que cancela "ao mesmo tempo"
+    const other = new PrismaClient({ adapter: new PrismaPg({ connectionString: inject("databaseUrl") }) });
+    let canceled = false;
+    const racing = db.$extends({
+      query: {
+        payment: {
+          // o cancelamento confirma depois de o aviso ter lido o pedido e antes de ele gravar o resultado
+          async updateMany({ args, query }) {
+            if (!canceled) {
+              canceled = true;
+              await cancelOrder(other, token);
+            }
+            return query(args);
+          },
+        },
+      },
+    }) as unknown as PrismaClient;
+
+    const body = event(payment.providerId);
+    await handlePaymentEvent(racing, body, signEvent(body, secret, now), secret, now);
+    await other.$disconnect();
+
+    const saved = await db.order.findUniqueOrThrow({ where: { id: order.id } });
+    expect(saved.status).toBe("CANCELED");
+    expect(saved.paymentStatus).toBe("REFUNDED");
+    expect((await db.payment.findUniqueOrThrow({ where: { id: payment.id } })).status).toBe("REFUNDED");
   });
 });

@@ -1,6 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
-import { createRateLimiter } from "./rate-limit";
+import { clientIp, createRateLimiter } from "./rate-limit";
 
 /** Envelope padrão da API: JSON sem cache e erros sem detalhes internos. */
 export class ApiError extends Error {
@@ -17,10 +17,13 @@ export class ApiError extends Error {
 const MAX_BODY_CHARS = 16_000;
 const headers = { "Cache-Control": "no-store" };
 
-/** Só confia em X-Forwarded-For atrás de um proxy que o sobrescreve; sem isso o limite é global por rota. */
-function clientKey(request: Request): string {
-  if (process.env.TRUST_PROXY !== "true") return "global";
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "global";
+const clientKey = (request: Request) => clientIp(request.headers.get("x-forwarded-for"), process.env.TRUST_PROXY === "true");
+
+/** Registra só o tipo do erro: mensagens e argumentos de consulta do banco trazem dados dos clientes. */
+function logUnexpected(error: unknown) {
+  const name = error instanceof Error ? error.name : typeof error;
+  const code = error instanceof Error && "code" in error ? String(error.code) : "";
+  console.error("Erro não tratado na API:", name, code);
 }
 
 /** Contra CSRF: escrita só a partir do próprio site. Clientes sem navegador não enviam Origin. */
@@ -70,7 +73,7 @@ export function route<Context = unknown>(
     } catch (error) {
       unstable_rethrow(error);
       if (error instanceof ApiError) return fail(error.status, error.code, error.message, {}, error.details);
-      console.error("Erro não tratado na API", error);
+      logUnexpected(error);
       return fail(500, "INTERNAL", "Não foi possível concluir. Tente novamente.");
     }
   };

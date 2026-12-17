@@ -43,22 +43,32 @@ export async function handlePaymentEvent(db: PrismaClient, body: string, signatu
   const event = parsed.data;
 
   return db.$transaction(async (tx) => {
-    const payment = await tx.payment.findUnique({ where: { providerId: event.providerId }, include: { order: true } });
+    const payment = await tx.payment.findUnique({ where: { providerId: event.providerId }, });
     if (!payment || payment.amountCents !== event.amountCents) return "MISMATCH";
 
     // a chave primária do aviso garante que ele só conta uma vez, mesmo em paralelo
     const { count } = await tx.webhookEvent.createMany({ data: { eventId: event.eventId }, skipDuplicates: true });
     if (count === 0) return "DUPLICATE";
 
-    const canceled = payment.order.status === "CANCELED";
-    const status = event.status === "rejected" ? "FAILED" : canceled ? "REFUNDED" : "PAID";
+    let status: "PAID" | "FAILED" | "REFUNDED" = event.status === "rejected" ? "FAILED" : "PAID";
     // um pagamento já concluído não volta atrás
     const updated = await tx.payment.updateMany({
       where: { id: payment.id, status: { in: ["PENDING", "FAILED"] } },
       data: { status },
     });
     if (updated.count === 0) return "IGNORED";
-    await tx.order.update({ where: { id: payment.orderId }, data: { paymentStatus: status } });
+
+    // A condição no próprio UPDATE vale mesmo que o cliente cancele entre a leitura e a gravação:
+    // pedido já cancelado não vira "pago", e um pagamento aprovado dele é estornado.
+    const marked = await tx.order.updateMany({
+      where: { id: payment.orderId, ...(status === "PAID" && { status: { not: "CANCELED" } }) },
+      data: { paymentStatus: status },
+    });
+    if (marked.count === 0) {
+      status = "REFUNDED";
+      await tx.payment.update({ where: { id: payment.id }, data: { status } });
+      await tx.order.update({ where: { id: payment.orderId }, data: { paymentStatus: status } });
+    }
     return "APPLIED";
   });
 }

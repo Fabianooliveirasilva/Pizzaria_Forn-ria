@@ -16,8 +16,11 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   return result.data;
 }
 
+const isProduction = (e: { BETTER_AUTH_URL: string; NODE_ENV?: string }) => e.NODE_ENV === "production" || e.BETTER_AUTH_URL.startsWith("https://");
+
 const authSchema = z
   .object({
+    NODE_ENV: z.string().optional(),
     BETTER_AUTH_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
     TRUST_PROXY: z
@@ -26,9 +29,7 @@ const authSchema = z
       .transform((value) => value === "true"),
   })
   // o segredo de exemplo é público: inaceitável em um site de verdade
-  .refine((e) => !(e.BETTER_AUTH_URL.startsWith("https://") && e.BETTER_AUTH_SECRET.startsWith("dev-only")), {
-    path: ["BETTER_AUTH_SECRET"],
-  });
+  .refine((e) => !(isProduction(e) && e.BETTER_AUTH_SECRET.startsWith("dev-only")), { path: ["BETTER_AUTH_SECRET"] });
 
 export function parseAuthEnv(source: Record<string, string | undefined>) {
   const result = authSchema.safeParse(source);

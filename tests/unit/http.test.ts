@@ -1,3 +1,4 @@
+import { inspect } from "node:util";
 import { notFound } from "next/navigation";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -27,6 +28,8 @@ describe("route", () => {
     expect(response.status).toBe(500);
     expect(await response.text()).not.toContain("segredo");
     expect(log).toHaveBeenCalled();
+    // nem o log carrega o conteúdo do erro: erros do banco trazem nome e telefone do cliente
+    expect(inspect(log.mock.calls, { depth: 6 })).not.toContain("segredo");
     log.mockRestore();
   });
 

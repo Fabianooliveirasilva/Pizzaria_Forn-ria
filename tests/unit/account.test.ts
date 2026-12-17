@@ -23,10 +23,12 @@ describe("parseAuthEnv", () => {
     expect(parseAuthEnv(env)).toMatchObject({ ...env, TRUST_PROXY: false });
   });
 
-  it("recusa segredo curto, e o de desenvolvimento em um site https", () => {
+  it("recusa segredo curto, e o de desenvolvimento em produção, mesmo em http", () => {
     expect(() => parseAuthEnv({ ...env, BETTER_AUTH_SECRET: "curto" })).toThrow("BETTER_AUTH_SECRET");
-    const dev = { BETTER_AUTH_SECRET: `dev-only-${"x".repeat(32)}`, BETTER_AUTH_URL: "https://loja.test" };
-    expect(() => parseAuthEnv(dev)).toThrow("BETTER_AUTH_SECRET");
+    const dev = { ...env, BETTER_AUTH_SECRET: `dev-only-${"x".repeat(32)}` };
+    expect(() => parseAuthEnv({ ...dev, NODE_ENV: "production" })).toThrow("BETTER_AUTH_SECRET");
+    expect(() => parseAuthEnv({ ...dev, BETTER_AUTH_URL: "https://loja.test" })).toThrow("BETTER_AUTH_SECRET");
+    expect(parseAuthEnv({ ...dev, NODE_ENV: "development" }).BETTER_AUTH_SECRET).toBe(dev.BETTER_AUTH_SECRET);
   });
 });
 
