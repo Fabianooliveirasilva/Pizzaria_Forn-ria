@@ -14,7 +14,12 @@ export default defineConfig({
   projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
   webServer: {
     command: "tsx tests/e2e/setup-db.ts && pnpm start -p 3100",
-    env: { DATABASE_URL: database.href },
+    env: {
+      DATABASE_URL: database.href,
+      BETTER_AUTH_URL: "http://localhost:3100",
+      // cada teste de conta usa um IP próprio para não esbarrar no limite dos outros
+      TRUST_PROXY: "true",
+    },
     url: "http://localhost:3100",
     reuseExistingServer: false,
   },

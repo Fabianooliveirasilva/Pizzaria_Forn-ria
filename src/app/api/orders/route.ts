@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { readJson, route } from "@/lib/http";
 import { prisma } from "@/lib/prisma";
 import { orderRequest } from "@/schemas/order";
+import { sessionFrom } from "@/lib/auth";
 import { asApi } from "@/server/api-errors";
 import { createOrder } from "@/server/orders";
 
@@ -9,7 +10,9 @@ export const POST = route(
   async (request) => {
     await connection();
     const input = await readJson(request!, orderRequest);
-    return asApi(() => createOrder(prisma(), input, new Date()));
+    // o dono do pedido vem da sessão, nunca do corpo
+    const session = await sessionFrom(request!);
+    return asApi(() => createOrder(prisma(), input, new Date(), session?.user.id));
   },
   { limit: 20 },
 );

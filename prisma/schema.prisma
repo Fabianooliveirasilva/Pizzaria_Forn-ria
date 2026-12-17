@@ -1,5 +1,5 @@
 // Dinheiro sempre em centavos (Int). Datas em UTC.
-// Contas, endereços, pagamentos e webhooks entram nas migrations das etapas 7 e 9.
+// Pagamentos e webhooks entram na migration da etapa 9. Tabelas de autenticação no formato do Better Auth.
 
 generator client {
   provider = "prisma-client"
@@ -222,6 +222,8 @@ model Order {
   couponId         String?
   coupon           Coupon?            @relation(fields: [couponId], references: [id], onDelete: SetNull)
   notes            String?            @db.VarChar(300)
+  userId           String?
+  user             User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
   cancelReason     String?            @db.VarChar(200)
   items            OrderItem[]
   events           OrderStatusEvent[]
@@ -230,6 +232,7 @@ model Order {
   updatedAt        DateTime           @updatedAt
 
   @@index([status, createdAt])
+  @@index([userId, createdAt])
   @@index([createdAt])
 }
 
@@ -287,4 +290,99 @@ model CouponUsage {
   createdAt DateTime @default(now())
 
   @@index([couponId])
+}
+
+enum UserRole {
+  customer
+  admin
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          UserRole  @default(customer)
+  phone         String?   @db.VarChar(20)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  addresses     Address[]
+  orders        Order[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
+model Address {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label        String   @db.VarChar(40)
+  street       String   @db.VarChar(120)
+  number       String   @db.VarChar(20)
+  complement   String?  @db.VarChar(80)
+  neighborhood String   @db.VarChar(80)
+  reference    String?  @db.VarChar(120)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
 }

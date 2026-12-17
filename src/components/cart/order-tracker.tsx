@@ -2,22 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { formatBRL } from "@/lib/money";
+import { orderSteps } from "@/lib/order-status";
 import type { OrderView } from "@/server/orders";
 import { ItemDisc } from "./item-disc";
 import { Totals } from "./totals";
 
 const FINISHED = ["DELIVERED", "CANCELED"];
-
-function stepsFor(fulfillment: OrderView["fulfillment"]) {
-  const delivery = fulfillment === "DELIVERY";
-  return [
-    ["RECEIVED", "Recebido"],
-    ["PREPARING", "Em preparo"],
-    ["IN_OVEN", "No forno"],
-    delivery ? ["OUT_FOR_DELIVERY", "Saiu para entrega"] : ["READY_FOR_PICKUP", "Pronto para retirada"],
-    ["DELIVERED", delivery ? "Entregue" : "Retirado"],
-  ] as const;
-}
 
 const time = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
 
@@ -48,7 +38,7 @@ export function OrderTracker({ token, initial }: { token: string; initial: Order
     setConfirming(false);
   }
 
-  const steps = stepsFor(order.fulfillment);
+  const steps = orderSteps(order.fulfillment);
   const current = steps.findIndex(([status]) => status === order.status);
   const headline = order.status === "CANCELED" ? "Pedido cancelado" : steps[current]![1];
 

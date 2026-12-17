@@ -21,7 +21,7 @@ export class OrderError extends Error {
 }
 
 /** Recalcula tudo no servidor e grava em uma transação. */
-export async function createOrder(db: PrismaClient, input: OrderRequest, now: Date) {
+export async function createOrder(db: PrismaClient, input: OrderRequest, now: Date, userId: string | null = null) {
   const settings = await db.storeSettings.findUniqueOrThrow({ where: { id: 1 } });
   const status = describeStatus(now, parseOpeningHours(settings.openingHours), settings.acceptsOrders);
   if (!status.open) throw new OrderError("STORE_CLOSED", `Não dá para pedir agora. ${status.label}.`);
@@ -54,6 +54,7 @@ export async function createOrder(db: PrismaClient, input: OrderRequest, now: Da
     const order = await tx.order.create({
       data: {
         trackingToken: token,
+        userId,
         customerName: input.customerName,
         customerPhone: input.customerPhone,
         fulfillment: input.fulfillment,
@@ -169,4 +170,15 @@ export async function cancelOrder(db: PrismaClient, token: string) {
       await tx.coupon.update({ where: { id: order.couponUsage.couponId }, data: { usesCount: { decrement: 1 } } });
     }
   });
+}
+
+/** Histórico da conta, do mais recente para o mais antigo. */
+export async function listOrders(db: PrismaClient, userId: string) {
+  const orders = await db.order.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    take: 30,
+    select: { number: true, trackingToken: true, status: true, fulfillment: true, totalCents: true, createdAt: true },
+  });
+  return orders.map(({ trackingToken, createdAt, ...order }) => ({ ...order, token: trackingToken, createdAt: createdAt.toISOString() }));
 }

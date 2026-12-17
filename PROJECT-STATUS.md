@@ -13,6 +13,8 @@
 - CI verde nas etapas 3 a 5.
 - Etapa 6 (pedidos): carrinho, finalização, pagamento na entrega/retirada, cupom, acompanhamento e cancelamento. Testes de ponta a ponta em banco próprio (`forneria_e2e`).
 
+- Etapa 7 (contas): Better Auth (e-mail e senha), endereços, histórico, preenchimento no checkout.
+
 ## Medições (Lighthouse 12, mobile, local, mediana de 3, 2026-12-16)
 | Página | Performance | Acessibilidade | Boas práticas | SEO | LCP | CLS |
 |---|---|---|---|---|---|---|
@@ -26,12 +28,13 @@ JS por página: ~160 KB transferidos, quase todo do próprio Next/React; a meta 
 - Sabor inexistente mostra "não encontrado" com `noindex`, mas status HTTP 200 (streaming do Next).
 - Sem endereço, telefone e mapa: o projeto é fictício.
 - Calabresa, Muçarela e Chocolate sem foto.
+- Sem verificação de e-mail nem recuperação de senha (não há provedor de e-mail). A tela não revela se um e-mail existe, mas a API de cadastro revela.
 - O cupom não é limitado por pessoa (não há conta obrigatória).
 - Sem proxy confiável, o limite de requisições é global por rota.
 - Destaques da home são os primeiros sabores com foto; a escolha pelo admin entra na etapa 8.
 
 ## Próximo
-- Etapa 7: contas (Better Auth), endereços, histórico.
+- Etapa 8: painel administrativo.
 
 ## Ambiente
 - Usar pnpm 10 (`npm i -g pnpm@10`).

@@ -13,8 +13,11 @@ import { Field } from "./field";
 import { ItemDisc } from "./item-disc";
 import { Totals } from "./totals";
 import { useQuote } from "./use-quote";
+import type { SavedAddress } from "@/server/addresses";
 
-export function CheckoutForm({ neighborhoods }: { neighborhoods: string[] }) {
+type Account = { name: string; phone: string; addresses: SavedAddress[] };
+
+export function CheckoutForm({ neighborhoods, account }: { neighborhoods: string[]; account: Account | null }) {
   const router = useRouter();
   const { entries, ready } = useCart();
   const [couponDraft, setCouponDraft] = useState("");
@@ -25,12 +28,13 @@ export function CheckoutForm({ neighborhoods }: { neighborhoods: string[] }) {
     register,
     handleSubmit,
     control,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(checkoutForm),
     defaultValues: {
-      customerName: "",
-      customerPhone: "",
+      customerName: account?.name ?? "",
+      customerPhone: account?.phone ?? "",
       fulfillment: "DELIVERY",
       neighborhood: "",
       street: "",
@@ -65,6 +69,17 @@ export function CheckoutForm({ neighborhoods }: { neighborhoods: string[] }) {
         </Link>
       </p>
     );
+  }
+
+  function applyAddress(id: string) {
+    const saved = account?.addresses.find((a) => a.id === id);
+    if (!saved) return;
+    // um bairro que deixou de ser atendido não é preenchido
+    setValue("neighborhood", neighborhoods.includes(saved.neighborhood) ? saved.neighborhood : "");
+    setValue("street", saved.street);
+    setValue("addressNumber", saved.number);
+    setValue("complement", saved.complement ?? "");
+    setValue("reference", saved.reference ?? "");
   }
 
   async function submit(values: Values) {
@@ -124,6 +139,20 @@ export function CheckoutForm({ neighborhoods }: { neighborhoods: string[] }) {
         {delivery && (
           <fieldset className="grid gap-4">
             <legend className="mb-3 font-display text-3xl">Endereço</legend>
+            {account && account.addresses.length > 0 && (
+              <Field label="Endereço salvo">
+                {(p) => (
+                  <select {...p} defaultValue="" onChange={(e) => applyAddress(e.target.value)}>
+                    <option value="">Digitar outro</option>
+                    {account.addresses.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+            )}
             <Field label="Bairro" error={errors.neighborhood?.message}>
               {(p) => (
                 <select {...p} {...register("neighborhood")}>

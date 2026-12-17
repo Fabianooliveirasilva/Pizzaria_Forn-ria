@@ -3,6 +3,15 @@ import { Suspense } from "react";
 import { CartLink } from "@/components/cart/cart-link";
 import { getStore } from "@/server/storefront";
 
+/** `wide`: atalhos para trechos da home, escondidos no celular para o cabeçalho não crescer. */
+const links = [
+  { href: "/cardapio", label: "Cardápio" },
+  { href: "/montar", label: "Monte a sua" },
+  { href: "/#tamanhos", label: "Tamanhos", wide: true },
+  { href: "/#informacoes", label: "Horários", wide: true },
+  { href: "/conta", label: "Conta" },
+];
+
 export function Header() {
   return (
     <header className="bg-verde text-farinha">
@@ -10,20 +19,21 @@ export function Header() {
         <Link href="/" className="font-marca text-6xl leading-tight sm:text-7xl">
           Fornéria
         </Link>
-        <div className="flex flex-wrap items-center gap-x-8">
+        <div className="lg:order-3">
+          <CartLink />
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-x-8 lg:order-2 lg:ml-auto lg:w-auto">
           <nav aria-label="Principal" className="flex flex-wrap gap-x-5 text-sm sm:gap-x-6">
-            {[
-              ["/cardapio", "Cardápio"],
-              ["/montar", "Monte a sua"],
-              ["/#tamanhos", "Tamanhos"],
-              ["/#informacoes", "Horários"],
-            ].map(([href, label]) => (
-              <Link key={href} href={href!} className="flex min-h-11 items-center underline-offset-8 hover:underline">
+            {links.map(({ href, label, wide }) => (
+              <Link
+                key={href}
+                href={href}
+                className={`min-h-11 items-center underline-offset-8 hover:underline ${wide ? "hidden sm:flex" : "flex"}`}
+              >
                 {label}
               </Link>
             ))}
           </nav>
-          <CartLink />
           {/* altura reservada: o status chega depois sem empurrar a página */}
           <div className="flex min-h-6 w-full items-center text-sm xl:w-56 xl:justify-end">
             <Suspense fallback={null}>
