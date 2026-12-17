@@ -1,18 +1,71 @@
-import type { z } from "zod";
 import type { PrismaClient } from "@/generated/prisma/client";
-import type { pizzaItem } from "@/schemas/quote";
+import type { QuoteRequest } from "@/schemas/quote";
 import { toPizzaCatalog } from "./catalog-map";
 import { pizzaCatalogQuery } from "./catalog-query";
-import { pricePizza } from "./pizza-pricing";
+import { pricePizza, PricingError } from "./pizza-pricing";
+import { computeTotals, type CouponRejection, evaluateCoupon, priceProduct } from "./pricing";
 
-/** Preço oficial: catálogo e regra de cobrança lidos do banco no momento do pedido. */
-export async function quoteItems(db: PrismaClient, items: Array<z.infer<typeof pizzaItem>>) {
-  const [rows, settings] = await Promise.all([pizzaCatalogQuery(db), db.storeSettings.findUniqueOrThrow({ where: { id: 1 } })]);
+const couponMessages: Record<CouponRejection, string> = {
+  INACTIVE: "Cupom inválido.",
+  NOT_STARTED: "Este cupom ainda não está valendo.",
+  EXPIRED: "Este cupom expirou.",
+  EXHAUSTED: "Este cupom atingiu o limite de usos.",
+  BELOW_MINIMUM: "O subtotal não atinge o mínimo deste cupom.",
+};
+
+/** Erro de preço que aponta qual item do carrinho o causou. */
+export class CartItemError extends PricingError {
+  constructor(
+    error: PricingError,
+    public item: number,
+  ) {
+    super(error.code, error.message);
+  }
+}
+
+/** Preço oficial: cardápio, cupom, taxa e regra de cobrança lidos do banco agora. */
+export async function quoteCart(db: PrismaClient, input: QuoteRequest, now: Date) {
+  const fulfillment = input.fulfillment ?? "PICKUP";
+  const productIds = input.items.flatMap((i) => (i.kind === "PRODUCT" ? [i.productId] : []));
+  const code = input.couponCode?.toUpperCase();
+
+  const [rows, settings, products, coupon, zone] = await Promise.all([
+    pizzaCatalogQuery(db),
+    db.storeSettings.findUniqueOrThrow({ where: { id: 1 } }),
+    db.product.findMany({ where: { id: { in: productIds }, deletedAt: null, category: { active: true } } }),
+    code ? db.coupon.findUnique({ where: { code } }) : null,
+    input.neighborhood ? db.deliveryZone.findFirst({ where: { active: true, neighborhoods: { has: input.neighborhood } } }) : null,
+  ]);
   const catalog = toPizzaCatalog(rows);
-  const lines = items.map((item) => pricePizza(catalog, item, settings.pricingMode));
+
+  const items = input.items.map((item, index) => {
+    try {
+      if (item.kind === "PIZZA") return { kind: item.kind, ...pricePizza(catalog, item, settings.pricingMode) };
+      const product = products.find((p) => p.id === item.productId);
+      return { kind: item.kind, ...priceProduct(product && { ...product, available: product.isAvailable }, item.quantity) };
+    } catch (error) {
+      if (error instanceof PricingError) throw new CartItemError(error, index);
+      throw error;
+    }
+  });
+
+  const subtotal = items.reduce((sum, line) => sum + line.lineTotalCents, 0);
+  const verdict = !code ? null : coupon ? evaluateCoupon(coupon, subtotal, now) : { ok: false as const, reason: "INACTIVE" as const };
+  const totals = computeTotals({
+    lines: items,
+    discountCents: verdict?.ok ? verdict.discountCents : 0,
+    fulfillment,
+    deliveryFeeCents: zone?.feeCents ?? 0,
+    minOrderCents: settings.minOrderCents,
+  });
+
   return {
-    items: lines,
-    subtotalCents: lines.reduce((sum, line) => sum + line.lineTotalCents, 0),
+    items,
+    ...totals,
+    minOrderCents: settings.minOrderCents,
     pricingMode: settings.pricingMode,
+    zoneId: fulfillment === "DELIVERY" ? (zone?.id ?? null) : null,
+    couponId: verdict?.ok ? coupon!.id : null,
+    coupon: !code || !verdict ? null : verdict.ok ? { code, ok: true as const } : { code, ok: false as const, message: couponMessages[verdict.reason] },
   };
 }

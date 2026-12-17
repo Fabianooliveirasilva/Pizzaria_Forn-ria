@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { CartLink } from "@/components/cart/cart-link";
 import { getStore } from "@/server/storefront";
 
 export function Header() {
@@ -22,8 +23,9 @@ export function Header() {
               </Link>
             ))}
           </nav>
+          <CartLink />
           {/* altura reservada: o status chega depois sem empurrar a página */}
-          <div className="flex min-h-6 w-full items-center text-sm lg:w-56 lg:justify-end">
+          <div className="flex min-h-6 w-full items-center text-sm xl:w-56 xl:justify-end">
             <Suspense fallback={null}>
               <Status />
             </Suspense>

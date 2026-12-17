@@ -8,6 +8,7 @@ export class ApiError extends Error {
     public status: number,
     public code: string,
     message: string,
+    public details?: Record<string, unknown>,
   ) {
     super(message);
   }
@@ -46,23 +47,26 @@ export async function readJson<T>(request: Request, schema: z.ZodType<T>): Promi
   return result.data;
 }
 
-const fail = (status: number, code: string, message: string, extra: Record<string, string> = {}) =>
-  Response.json({ error: { code, message } }, { status, headers: { ...headers, ...extra } });
+const fail = (status: number, code: string, message: string, extra: Record<string, string> = {}, details?: Record<string, unknown>) =>
+  Response.json({ error: { code, message, details } }, { status, headers: { ...headers, ...extra } });
 
-export function route(handler: (request?: Request) => Promise<unknown>, options: { limit?: number } = {}) {
+export function route<Context = unknown>(
+  handler: (request?: Request, context?: Context) => Promise<unknown>,
+  options: { limit?: number } = {},
+) {
   const limiter = options.limit ? createRateLimiter({ limit: options.limit, windowMs: 60_000 }) : null;
 
-  return async (request?: Request): Promise<Response> => {
+  return async (request?: Request, context?: Context): Promise<Response> => {
     try {
       if (request) {
         const wait = limiter?.(clientKey(request));
         if (wait) return fail(429, "RATE_LIMITED", "Muitas tentativas. Aguarde um instante.", { "Retry-After": String(wait) });
         assertSameOrigin(request);
       }
-      return Response.json(await handler(request), { headers });
+      return Response.json(await handler(request, context), { headers });
     } catch (error) {
       unstable_rethrow(error);
-      if (error instanceof ApiError) return fail(error.status, error.code, error.message);
+      if (error instanceof ApiError) return fail(error.status, error.code, error.message, {}, error.details);
       console.error("Erro não tratado na API", error);
       return fail(500, "INTERNAL", "Não foi possível concluir. Tente novamente.");
     }

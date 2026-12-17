@@ -10,6 +10,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "integration",
+          fileParallelism: false,
           include: ["tests/integration/**/*.test.ts"],
           globalSetup: ["tests/integration/global-setup.ts"],
         },

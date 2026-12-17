@@ -1,4 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
+import "dotenv/config";
+
+// banco separado: os testes criam pedidos e não podem sujar o de desenvolvimento
+const database = new URL(process.env.DATABASE_URL ?? "postgresql://forneria:forneria_dev@localhost:5434/forneria");
+database.pathname = "/forneria_e2e";
+process.env.E2E_DATABASE_URL = database.href;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -7,7 +13,8 @@ export default defineConfig({
   use: { baseURL: "http://localhost:3100", trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
   webServer: {
-    command: "pnpm start -p 3100",
+    command: "tsx tests/e2e/setup-db.ts && pnpm start -p 3100",
+    env: { DATABASE_URL: database.href },
     url: "http://localhost:3100",
     reuseExistingServer: false,
   },

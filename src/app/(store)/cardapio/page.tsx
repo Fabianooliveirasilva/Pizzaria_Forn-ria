@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PizzaDisc } from "@/components/builder/pizza-disc";
+import { AddProductButton } from "@/components/cart/add-product-button";
 import { CategoryNav } from "@/components/menu/category-nav";
 import { formatBRL } from "@/lib/money";
 import { slugify } from "@/lib/site";
@@ -62,7 +63,10 @@ async function MenuContent() {
                   <p className="text-cinza">{product.description}</p>
                   {!product.available && <Unavailable />}
                 </div>
-                <p className="shrink-0 font-semibold tabular-nums">{formatBRL(product.priceCents)}</p>
+                <div className="shrink-0 text-right">
+                  <p className="font-semibold tabular-nums">{formatBRL(product.priceCents)}</p>
+                  {product.available && <AddProductButton productId={product.id} name={product.name} />}
+                </div>
               </li>
             ))}
           </ul>

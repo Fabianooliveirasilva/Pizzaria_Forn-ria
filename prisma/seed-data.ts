@@ -47,7 +47,7 @@ export const deliveryZones = [
 ];
 
 export const coupons = [
-  { code: "BEMVINDO10", description: "10% no primeiro pedido acima de R$ 50.", type: "PERCENT" as const, value: 10, minOrderCents: 5000, isPublic: true },
+  { code: "BEMVINDO10", description: "10% em pedidos acima de R$ 50.", type: "PERCENT" as const, value: 10, minOrderCents: 5000, isPublic: true },
 ];
 
 export const storeSettings = {

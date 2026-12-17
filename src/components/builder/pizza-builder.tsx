@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
+import { useCart } from "@/components/cart/cart-store";
+import { type Quote, useQuote } from "@/components/cart/use-quote";
 import { fitSelection, toggleFlavor } from "@/lib/builder";
 import { formatBRL } from "@/lib/money";
 import type { Menu } from "@/server/storefront";
 import { OptionCard } from "./option-card";
 import { PizzaDisc } from "./pizza-disc";
-import { type Quote, useQuote } from "./use-quote";
 
 const STEPS = ["Tamanho", "Sabores", "Massa e borda", "Resumo"];
 const FRACTIONS = ["", "inteira", "½", "⅓", "¼"];
@@ -24,16 +26,26 @@ export function PizzaBuilder({ menu, initialFlavorId }: { menu: BuilderMenu; ini
   const [notes, setNotes] = useState("");
   const [notice, setNotice] = useState("");
   const [step, setStep] = useState(0);
+  const [added, setAdded] = useState(false);
+  const { add, ready } = useCart();
   const top = useRef<HTMLDivElement>(null);
 
   const size = sizes.find((s) => s.id === sizeId)!;
   const chosen = selected.map((id) => flavors.find((f) => f.id === id)!);
   const crustAvailable = crusts.some((c) => c.id === crustId && c.prices[size.id] !== undefined);
-  const { quote, loading, error, retry } = useQuote(
-    chosen.length > 0
-      ? { sizeId, doughId, crustId: crustAvailable ? crustId : null, flavorIds: selected, quantity: 1 }
-      : null,
-  );
+  const item = {
+    kind: "PIZZA" as const,
+    sizeId,
+    doughId,
+    crustId: crustAvailable ? crustId : null,
+    flavorIds: selected,
+    quantity: 1,
+  };
+  const result = useQuote(chosen.length > 0 ? { items: [item] } : null);
+  const { loading, retry } = result;
+  const error = result.error?.message;
+  const line = result.quote?.items[0];
+  const quote = line?.kind === "PIZZA" ? { ...line, pricingMode: result.quote!.pricingMode } : undefined;
   const full = selected.length >= size.maxFlavors;
   const price = quote ? formatBRL(quote.unitPriceCents) : loading ? "Calculando" : error ? "Indisponível" : "Escolha um sabor";
 
@@ -42,9 +54,21 @@ export function PizzaBuilder({ menu, initialFlavorId }: { menu: BuilderMenu; ini
     const fitted = fitSelection(selected, next, flavors);
     const removed = chosen.filter((f) => !fitted.includes(f.id)).map((f) => f.name);
     setSizeId(id);
+    setAdded(false);
     setSelected(fitted);
     setNotice(removed.length ? `${removed.join(" e ")} saiu: não cabe no tamanho ${next.name}.` : "");
   }
+
+  function addToCart() {
+    add({
+      label: `Pizza ${size.name.toLowerCase()} de ${chosen.map((f) => f.name).join(" e ")}`,
+      discs: chosen.map(({ id, name, imageUrl }) => ({ id, name, imageUrl })),
+      item: { ...item, notes: notes.trim() || undefined },
+    });
+    setAdded(true);
+  }
+
+  const addButton = "min-h-12 cursor-pointer rounded-full bg-farinha px-6 font-semibold text-preto disabled:cursor-not-allowed disabled:opacity-45";
 
   function goTo(next: number) {
     setStep(next);
@@ -121,6 +145,7 @@ export function PizzaBuilder({ menu, initialFlavorId }: { menu: BuilderMenu; ini
                         disabled={!sold || (!checked && full && size.maxFlavors > 1)}
                         onChange={() => {
                           setNotice("");
+                          setAdded(false);
                           setSelected(toggleFlavor(selected, flavor.id, size.maxFlavors));
                         }}
                         title={flavor.name}
@@ -189,6 +214,19 @@ export function PizzaBuilder({ menu, initialFlavorId }: { menu: BuilderMenu; ini
           ) : (
             <Breakdown quote={quote} sizeName={size.name} empty={chosen.length === 0} />
           )}
+          <button type="button" onClick={addToCart} disabled={!quote || !ready} className={`${addButton} mt-4 max-lg:hidden`}>
+            Adicionar ao carrinho
+          </button>
+          <p role="status" className="mt-3">
+            {added && (
+              <>
+                Pizza no carrinho.{" "}
+                <Link href="/carrinho" className="font-semibold underline underline-offset-4">
+                  Ver carrinho
+                </Link>
+              </>
+            )}
+          </p>
         </section>
       </form>
 
@@ -205,7 +243,11 @@ export function PizzaBuilder({ menu, initialFlavorId }: { menu: BuilderMenu; ini
             Voltar
           </button>
         )}
-        {step < STEPS.length - 1 && (
+        {step === STEPS.length - 1 ? (
+          <button type="button" onClick={addToCart} disabled={!quote || !ready} className={addButton}>
+            Adicionar
+          </button>
+        ) : (
           <button
             type="button"
             onClick={() => goTo(step + 1)}
@@ -221,7 +263,9 @@ export function PizzaBuilder({ menu, initialFlavorId }: { menu: BuilderMenu; ini
 }
 
 /** Explica a conta com os valores que o servidor devolveu. */
-function Breakdown({ quote, sizeName, empty }: { quote?: Quote; sizeName: string; empty: boolean }) {
+type PizzaQuote = Extract<Quote["items"][number], { kind: "PIZZA" }> & Pick<Quote, "pricingMode">;
+
+function Breakdown({ quote, sizeName, empty }: { quote?: PizzaQuote; sizeName: string; empty: boolean }) {
   if (empty) return <p className="mt-4 text-cinza">Escolha ao menos um sabor para ver o preço.</p>;
   if (!quote) return <p className="mt-4 text-cinza">Calculando o preço</p>;
 

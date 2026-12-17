@@ -72,7 +72,7 @@ test("a API recusa manipulação e ignora preço enviado pelo cliente", async ({
   const menu = await (await request.get("/api/menu")).json();
   const size = (name: string) => menu.sizes.find((s: { name: string }) => s.name === name).id;
   const id = (slug: string) => menu.flavors.find((f: { slug: string }) => f.slug === slug).id;
-  const item = { sizeId: size("Grande"), doughId: menu.doughs[0].id, flavorIds: [id("margherita")], quantity: 1 };
+  const item = { kind: "PIZZA", sizeId: size("Grande"), doughId: menu.doughs[0].id, flavorIds: [id("margherita")], quantity: 1 };
   const quote = (patch: object, headers = {}) => request.post("/api/cart/quote", { data: { items: [{ ...item, ...patch }] }, headers });
 
   const injected = await quote({ unitPriceCents: 1, lineTotalCents: 1, fraction: 0.01 });
