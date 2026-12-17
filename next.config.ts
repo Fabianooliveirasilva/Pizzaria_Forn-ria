@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // o endereço do pedido é a chave de acesso: não vaza para outros sites
   headers: async () => [{ source: "/pedido/:token", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] }],
-  images: { qualities: [60, 75] },
+  images: { qualities: [60, 70, 75] },
 };
 
 export default nextConfig;
