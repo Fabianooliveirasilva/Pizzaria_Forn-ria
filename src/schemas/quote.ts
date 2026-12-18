@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "./zod-config";
 import { MAX_LINE_QUANTITY } from "@/server/pizza-pricing";
 
 const id = z.string().min(1).max(40);

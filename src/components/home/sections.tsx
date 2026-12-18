@@ -14,14 +14,14 @@ export function Flavors({ flavors }: { flavors: MenuFlavor[] }) {
     <section id="sabores" className={container}>
       <h2 className={title}>Sabores da casa</h2>
       <p className="mt-4 max-w-lg leading-relaxed text-cinza">Toque em uma pizza para ver como ela é montada.</p>
-      <ul className="mt-12 grid gap-x-14 gap-y-12 md:grid-cols-2">
+      <ul className="mt-12 grid grid-cols-1 gap-x-14 gap-y-12 md:grid-cols-2">
         {flavors.map((flavor) => (
-          <li key={flavor.id} className="flex items-center gap-6">
-            <div className="w-32 shrink-0 sm:w-44">
+          <li key={flavor.id} className="flex items-center gap-4 sm:gap-6">
+            <div className="w-24 shrink-0 sm:w-44">
               <ReplayDisc flavor={flavor} sizes="11rem" />
             </div>
-            <Link href={`/cardapio/${flavor.slug}`} className="group">
-                <h3 className="font-display text-3xl leading-tight italic underline-offset-4 group-hover:underline">{flavor.name}</h3>
+            <Link href={`/cardapio/${flavor.slug}`} className="group min-w-0">
+                <h3 className="font-display text-2xl leading-tight break-words italic underline-offset-4 group-hover:underline sm:text-3xl">{flavor.name}</h3>
                 <p className="mt-2 max-w-xs leading-relaxed text-cinza">{flavor.ingredients}</p>
             </Link>
           </li>

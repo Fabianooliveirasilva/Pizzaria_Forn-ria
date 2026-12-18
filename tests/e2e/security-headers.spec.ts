@@ -31,7 +31,7 @@ test("o endereço do pedido nunca vai para outros sites pelo referrer", async ({
 test("a política de conteúdo não bloqueia nada do próprio site", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const violations: string[] = [];
-  page.on("console", (m) => /content security policy|refused to/i.test(m.text()) && violations.push(m.text().slice(0, 200)));
+  page.on("console", (m) => /content[- ]security[- ]policy|refused to|violates the following/i.test(m.text()) && violations.push(m.text().slice(0, 200)));
   await page.addInitScript(() =>
     document.addEventListener("securitypolicyviolation", (e) => console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`)),
   );

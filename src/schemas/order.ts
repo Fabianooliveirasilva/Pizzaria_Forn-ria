@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "./zod-config";
 import { parseBRL } from "@/lib/money";
 import { fulfillment, quoteRequest } from "./quote";
 
@@ -7,7 +8,11 @@ const text = (label: string, max: number) => z.string().trim().min(2, `Informe $
 /** Telefone com DDD: 10 ou 11 dígitos, aceitando a máscara que a pessoa digitar. */
 export const phone = z
   .string()
-  .transform((value) => value.replace(/\D/g, ""))
+  .transform((value) => {
+    const digits = value.replace(/\D/g, "");
+    // quem digita +55 ou 55 na frente: 12 ou 13 dígitos começando por 55
+    return /^55\d{10,11}$/.test(digits) ? digits.slice(2) : digits;
+  })
   .pipe(z.string().regex(/^\d{10,11}$/, "Informe o telefone com DDD."));
 
 export const orderRequest = quoteRequest

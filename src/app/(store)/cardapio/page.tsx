@@ -51,7 +51,7 @@ async function MenuContent() {
       {groups.map((group) => (
         <section key={group} id={slugify(group)} className={section}>
           <h2 className="font-display text-4xl font-medium">{group}</h2>
-          <ul className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-2">
+          <ul className="mt-8 grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-2">
             {menu.flavors
               .filter((f) => f.group === group)
               .map((flavor) => (
@@ -63,7 +63,7 @@ async function MenuContent() {
       {categories.map((category) => (
         <section key={category.name} id={slugify(category.name)} className={section}>
           <h2 className="font-display text-4xl font-medium">{category.name}</h2>
-          <ul className="mt-8 grid gap-x-12 gap-y-6 lg:grid-cols-2">
+          <ul className="mt-8 grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-2">
             {category.products.map((product) => (
               <li key={product.id} className="flex gap-4 border-b border-farinha/10 pb-4">
                 {product.imageUrl && (
@@ -94,8 +94,8 @@ function FlavorItem({ flavor, sizes }: { flavor: MenuFlavor; sizes: Array<{ id: 
       <div className={`w-28 shrink-0 sm:w-36 ${flavor.available ? "" : "grayscale"}`}>
         <ReplayDisc flavor={flavor} sizes="9rem" />
       </div>
-      <Link href={`/cardapio/${flavor.slug}`} className="group">
-          <h3 className="font-display text-2xl italic underline-offset-4 group-hover:underline sm:text-3xl">{flavor.name}</h3>
+      <Link href={`/cardapio/${flavor.slug}`} className="group min-w-0">
+          <h3 className="font-display text-2xl break-words italic underline-offset-4 group-hover:underline sm:text-3xl">{flavor.name}</h3>
           <p className="mt-1 leading-relaxed text-cinza">{flavor.ingredients}</p>
           {!flavor.available ? (
             <Unavailable />

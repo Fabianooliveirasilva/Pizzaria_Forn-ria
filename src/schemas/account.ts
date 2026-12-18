@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "./zod-config";
 import { phone } from "./order";
 
 const required = (label: string, max: number) => z.string().trim().min(1, `Informe ${label}.`).max(max, `${label} muito longo.`);

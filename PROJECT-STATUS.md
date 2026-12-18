@@ -25,6 +25,8 @@
 
 - Etapa 10 (segurança): auditoria OWASP + revisão independente; 7 achados corrigidos, 2 aceitos e documentados; cabeçalhos de segurança e CSP. Ver docs/SECURITY.md.
 
+- Etapa 11 (QA): Firefox, WebKit, Pixel 7 e iPhone 14 na suíte; teste visual; varredura de larguras e de texto a 200%; 11 sessões exploratórias; 6 defeitos achados e corrigidos (D-01 a D-06 em docs/qa/DEFECTS.md). Ver docs/QA-STRATEGY.md.
+
 ## Medições (Lighthouse 12, mobile, local, mediana de 3, 2026-12-16, antes do cardápio ampliado)
 | Página | Performance | Acessibilidade | Boas práticas | SEO | LCP | CLS |
 |---|---|---|---|---|---|---|
@@ -43,8 +45,9 @@ JS por página: ~160 KB transferidos, quase todo do próprio Next/React; a meta 
 - Sem proxy confiável, o limite de requisições é global por rota.
 - Painel: um horário de funcionamento por dia; fotos enviadas ficam no disco local (`UPLOAD_DIR`).
 
-## Próximo
-- Etapa 11: QA completo (cross-browser, mobile, exploratório). Etapa 12: desempenho e acessibilidade. Etapa 13: entrega.
+## Onde parei (2026-12-17)
+- Etapa 11 pronta no código e nos testes locais; falta só confirmar o CI com todos os navegadores (job novo, mais longo) e, se o teste visual falhar no CI por diferença de fonte entre máquinas, ajustar a tolerância.
+- **Próximo: etapa 12** (desempenho e acessibilidade): a home mede Performance 87 e LCP 4,1 s no Lighthouse mobile (meta 90 e 2,5 s); a medição é anterior ao cardápio ampliado e à nova home, repetir. Depois **etapa 13** (README com capturas reais, Docker de produção, CI final, checklist do brief §15).
 
 ## Ambiente
 - Usar pnpm 10 (`npm i -g pnpm@10`).

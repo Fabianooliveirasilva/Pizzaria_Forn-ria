@@ -9,9 +9,19 @@ process.env.E2E_DATABASE_URL = database.href;
 export default defineConfig({
   testDir: "tests/e2e",
   forbidOnly: !!process.env.CI,
+  // os testes criam dados no mesmo banco, cada um com os seus próprios
+  workers: process.env.CI ? 2 : 1,
+  retries: process.env.CI ? 1 : 0,
   reporter: [["list"], ["html", { open: "never" }]],
   use: { baseURL: "http://localhost:3100", trace: "retain-on-failure" },
-  projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
+  // desktop: todos os testes, nos três motores. Celular: só os testes pensados para tela pequena e toque.
+  projects: [
+    { name: "chromium", use: devices["Desktop Chrome"], testIgnore: /mobile\.spec/ },
+    { name: "firefox", use: devices["Desktop Firefox"], testIgnore: /mobile\.spec/ },
+    { name: "webkit", use: devices["Desktop Safari"], testIgnore: /mobile\.spec/ },
+    { name: "pixel-7", use: devices["Pixel 7"], testMatch: /(mobile|responsive)\.spec/ },
+    { name: "iphone-14", use: devices["iPhone 14"], testMatch: /(mobile|responsive)\.spec/ },
+  ],
   webServer: {
     command: "tsx tests/e2e/setup-db.ts && pnpm start -p 3100",
     env: {

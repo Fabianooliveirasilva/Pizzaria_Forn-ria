@@ -132,3 +132,27 @@ test("a página do pedido não vaza o endereço para outros sites nem é indexad
   expect(response.headers()["referrer-policy"]).toBe("no-referrer");
   expect(await response.text()).toContain('content="noindex');
 });
+
+test("duas abas adicionando itens ao carrinho não apagam os itens uma da outra", async ({ browser }) => {
+  const context = await browser.newContext();
+  const [a, b] = [await context.newPage(), await context.newPage()];
+  await a.goto("/cardapio");
+  await b.goto("/cardapio");
+  await a.getByRole("button", { name: "Adicionar Água mineral 500 ml ao carrinho" }).click();
+  await expect(a.getByRole("link", { name: /^Carrinho/ })).toContainText("1");
+  await b.getByRole("button", { name: "Adicionar Refrigerante lata 350 ml ao carrinho" }).click();
+  await expect(b.getByRole("link", { name: /^Carrinho/ })).toContainText("2");
+  // a aba que não foi usada acompanha sem recarregar
+  await expect(a.getByRole("link", { name: /^Carrinho/ })).toContainText("2");
+  await a.goto("/carrinho");
+  await expect(a.locator("main li h2")).toHaveCount(2);
+  await context.close();
+});
+
+test("sem crypto.randomUUID (site por http fora do localhost) ainda dá para adicionar ao carrinho", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window.crypto, "randomUUID", { value: undefined }));
+  await page.goto("/montar?sabor=margherita");
+  await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+  await expect(page.getByText("Pizza no carrinho.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Carrinho/ })).toContainText("1");
+});

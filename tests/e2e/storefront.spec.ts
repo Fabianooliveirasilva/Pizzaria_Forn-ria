@@ -30,6 +30,8 @@ test("da home ao preço de um sabor", async ({ page }) => {
 });
 
 test("a navegação por categorias marca a seção atual", async ({ page }) => {
+  // sem rolagem suave: o que se verifica é a marcação da seção, não a duração da animação (varia com a carga da máquina)
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/cardapio");
   const nav = page.getByRole("navigation", { name: "Categorias" });
   await nav.getByRole("link", { name: "Doces" }).click();

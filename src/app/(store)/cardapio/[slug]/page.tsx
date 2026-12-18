@@ -33,7 +33,7 @@ async function FlavorContent({ params }: Pick<Props, "params">) {
   if (!flavor) notFound();
 
   return (
-    <article className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 lg:grid-cols-2">
+    <article className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-5 py-14 lg:grid-cols-2">
       <div className="mx-auto w-full max-w-md">
         <ReplayDisc flavor={flavor} sizes="(min-width: 1024px) 28rem, 90vw" priority autoplay />
         <p className="mt-3 text-center text-sm text-cinza">Toque na pizza para ver a montagem de novo.</p>
@@ -42,7 +42,7 @@ async function FlavorContent({ params }: Pick<Props, "params">) {
         <Link href="/cardapio" className="inline-flex min-h-11 items-center underline underline-offset-4">
           Voltar ao cardápio
         </Link>
-        <h1 className="mt-4 font-display text-5xl font-medium italic sm:text-6xl">{flavor.name}</h1>
+        <h1 className="mt-4 font-display text-4xl font-medium break-words italic sm:text-5xl lg:text-6xl">{flavor.name}</h1>
         <p className="mt-4 max-w-md text-lg leading-relaxed text-cinza">{flavor.ingredients}</p>
         {flavor.available ? (
           <Link

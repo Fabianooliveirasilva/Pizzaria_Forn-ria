@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { addEntry, type CartEntry, parseStoredCart, setQuantity } from "@/lib/cart";
+import { newId } from "@/lib/id";
 
 interface CartState {
   entries: CartEntry[];
@@ -16,7 +17,7 @@ export const useCartStore = create<CartState>()(
   persist(
     (set) => ({
       entries: [],
-      add: (entry) => set((s) => ({ entries: addEntry(s.entries, entry, crypto.randomUUID()) })),
+      add: (entry) => set((s) => ({ entries: addEntry(s.entries, entry, newId()) })),
       setQuantity: (id, quantity) => set((s) => ({ entries: setQuantity(s.entries, id, quantity) })),
       clear: () => set({ entries: [] }),
     }),
@@ -38,6 +39,10 @@ export function useCart() {
   const ready = useSyncExternalStore(subscribe, () => useCartStore.persist.hasHydrated(), () => false);
   useEffect(() => {
     if (!useCartStore.persist.hasHydrated()) void useCartStore.persist.rehydrate();
+    // outra aba mexeu no carrinho: ler de novo antes de qualquer gravação, para uma não apagar a outra
+    const onStorage = (event: StorageEvent) => event.key === "forneria.cart" && void useCartStore.persist.rehydrate();
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
   return { ...state, ready };
 }

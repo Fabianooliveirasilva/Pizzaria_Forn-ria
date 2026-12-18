@@ -10,7 +10,7 @@ export const comboDays = (days: readonly number[]) =>
 
 export function ComboList({ combos }: { combos: Menu["combos"] }) {
   return (
-    <ul className="mt-8 grid gap-8 md:grid-cols-2">
+    <ul className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
       {combos.map((combo) => (
         <li key={combo.id} className="overflow-hidden rounded-lg border border-farinha/15">
           {combo.imageUrl && (
