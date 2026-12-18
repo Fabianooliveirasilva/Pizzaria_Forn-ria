@@ -11,11 +11,19 @@ export const comboDays = (days: readonly number[]) =>
 export function ComboList({ combos }: { combos: Menu["combos"] }) {
   return (
     <ul className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
-      {combos.map((combo) => (
+      {combos.map((combo, index) => (
         <li key={combo.id} className="overflow-hidden rounded-lg border border-farinha/15">
           {combo.imageUrl && (
             <div className="relative aspect-[16/9]">
-              <Image src={combo.imageUrl} alt="" fill sizes="(min-width: 768px) 40rem, 100vw" className="object-cover" />
+              <Image
+                src={combo.imageUrl}
+                alt=""
+                fill
+                sizes="(min-width: 768px) 40rem, 100vw"
+                quality={70}
+                {...(index === 0 ? { preload: true, fetchPriority: "high" as const } : {})}
+                className="object-cover"
+              />
             </div>
           )}
           <div className="p-5">
