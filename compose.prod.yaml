@@ -1,0 +1,53 @@
+# Produção local / demonstração: banco + migrations + seed + site.
+#   cp .env.example .env.prod   (e preencha os valores marcados)
+#   docker compose -f compose.prod.yaml --env-file .env.prod up -d --build
+name: forneria-prod
+
+x-app-env: &app-env
+  DATABASE_URL: postgresql://forneria:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@db:5432/forneria
+  NEXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost:3000}
+  BETTER_AUTH_URL: ${SITE_URL:-http://localhost:3000}
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?gere com openssl rand -base64 48}
+  PAYMENT_SIMULATION: "true"
+  TRUST_PROXY: ${TRUST_PROXY:-false}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: forneria
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+      POSTGRES_DB: forneria
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U forneria -d forneria"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: { context: ., target: migrate }
+    environment:
+      <<: *app-env
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  web:
+    build: { context: ., target: runner }
+    environment:
+      <<: *app-env
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  uploads:

@@ -33,6 +33,7 @@ const securityHeaders = [
 ];
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  output: "standalone",
   cacheComponents: true,
   // o endereço do pedido é a chave de acesso: não vaza para outros sites
   headers: async () => [

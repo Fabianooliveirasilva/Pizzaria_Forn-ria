@@ -48,7 +48,8 @@ JS por página: ~160 KB transferidos, quase todo do próprio Next/React; a meta 
 ## Onde parei (2026-12-17)
 - Etapa 11 enviada (38b2581); conferir o CI com todos os navegadores e, se o teste visual falhar por diferença de fonte entre máquinas, ajustar a tolerância.
 - Etapa 12 feita: medições acima; acessibilidade 100 nas duas páginas.
-- **Próximo: etapa 13** (README com capturas reais, Docker de produção, CI final, checklist do brief §15).
+- Etapa 13 feita: Dockerfile + compose.prod.yaml (testados: banco, migrations, seed e site sobem, páginas e imagens respondem), job `docker` no CI, README com capturas reais (docs/screenshots), docs/ARCHITECTURE.md.
+- Falta só conferir o CI e o checklist final do brief §15 (o brief original não está no repositório; conferir com o cliente).
 
 ## Ambiente
 - Usar pnpm 10 (`npm i -g pnpm@10`).

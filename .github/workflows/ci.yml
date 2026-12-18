@@ -49,3 +49,26 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
+
+  docker:
+    name: Imagem de produção (smoke test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Subir banco, migrations, seed e site
+        env:
+          POSTGRES_PASSWORD: smoke_ci_senha
+          BETTER_AUTH_SECRET: ci-segredo-so-para-o-smoke-0123456789abcdef
+          SEED_ADMIN_EMAIL: admin@example.com
+          SEED_ADMIN_PASSWORD: senha-so-do-smoke-123
+        run: docker compose -f compose.prod.yaml up -d --build --wait
+      - name: Smoke test
+        run: |
+          for path in / /cardapio /montar /api/menu; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$path")
+            echo "$path -> $code"; [ "$code" = 200 ] || exit 1
+          done
+          curl -sI http://localhost:3000/ | grep -i '^content-security-policy'
+      - if: failure()
+        run: docker compose -f compose.prod.yaml logs --tail=80
