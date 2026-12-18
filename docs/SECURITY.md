@@ -1,5 +1,7 @@
 # Segurança
 
+🌐 **Português** · [English](SECURITY.en.md) · [Español](SECURITY.es.md)
+
 Auditoria da etapa 10 (2026-12-17): checklist OWASP Top 10:2025 / ASVS 5.0 (skill `owasp-security`) e revisão por um
 agente independente, que leu o código sem ter participado dele. Cada controle abaixo aponta o teste que o prova.
 Projeto de portfólio, loja fictícia, pagamento simulado.

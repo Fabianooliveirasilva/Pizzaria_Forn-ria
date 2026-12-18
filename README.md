@@ -1,5 +1,7 @@
 # Fornéria — pizzaria online
 
+🌐 **Português** · [English](README.en.md) · [Español](README.es.md)
+
 Site completo de uma pizzaria fictícia (estilo italiano, São José dos Campos): cardápio, **montador de pizza com meio a meio**, carrinho, pedido com acompanhamento, contas de cliente e painel administrativo. Projeto de portfólio — não há vendas reais, e o pagamento online (Pix e cartão) é **simulado de propósito**.
 
 ![Home](docs/screenshots/home.png)
