@@ -46,7 +46,7 @@ JS por página: ~160 KB transferidos, quase todo do próprio Next/React; a meta 
 - Painel: um horário de funcionamento por dia; fotos enviadas ficam no disco local (`UPLOAD_DIR`).
 
 ## Onde parei (2026-12-17)
-- Etapa 11 enviada (38b2581); conferir o CI com todos os navegadores e, se o teste visual falhar por diferença de fonte entre máquinas, ajustar a tolerância.
+- Etapa 11 enviada (38b2581); CI conferido: os dois jobs passaram, incluindo o teste visual em todos os navegadores.
 - Etapa 12 feita: medições acima; acessibilidade 100 nas duas páginas.
 - Etapa 13 feita: Dockerfile + compose.prod.yaml (testados: banco, migrations, seed e site sobem, páginas e imagens respondem), job `docker` no CI, README com capturas reais (docs/screenshots), docs/ARCHITECTURE.md.
 - Checklist final do brief §15 conferido (2026-12-17): visual e mobile (etapas 2, 11 e capturas reais); fluxos, preço no servidor, pedidos e painel (e2e, integração); segurança (docs/SECURITY.md, `pnpm audit --prod` sem vulnerabilidades, nenhum segredo versionado); lint, tipos, unitários, integração, e2e e build verdes no CI; README, arquitetura, variáveis de ambiente, estratégia de testes e limitações documentados.
