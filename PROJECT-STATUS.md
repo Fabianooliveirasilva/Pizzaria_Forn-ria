@@ -49,7 +49,9 @@ JS por página: ~160 KB transferidos, quase todo do próprio Next/React; a meta 
 - Etapa 11 enviada (38b2581); conferir o CI com todos os navegadores e, se o teste visual falhar por diferença de fonte entre máquinas, ajustar a tolerância.
 - Etapa 12 feita: medições acima; acessibilidade 100 nas duas páginas.
 - Etapa 13 feita: Dockerfile + compose.prod.yaml (testados: banco, migrations, seed e site sobem, páginas e imagens respondem), job `docker` no CI, README com capturas reais (docs/screenshots), docs/ARCHITECTURE.md.
-- Falta só conferir o CI e o checklist final do brief §15 (o brief original não está no repositório; conferir com o cliente).
+- Checklist final do brief §15 conferido (2026-12-17): visual e mobile (etapas 2, 11 e capturas reais); fluxos, preço no servidor, pedidos e painel (e2e, integração); segurança (docs/SECURITY.md, `pnpm audit --prod` sem vulnerabilidades, nenhum segredo versionado); lint, tipos, unitários, integração, e2e e build verdes no CI; README, arquitetura, variáveis de ambiente, estratégia de testes e limitações documentados.
+- **Desvio aprovado pelo cliente:** o brief §8 manda não simular pagamentos; por falta de credenciais do Mercado Pago, o Pix e o cartão são simulados (`PAYMENT_SIMULATION`), fiéis ao fluxo real (webhook assinado, idempotente). Trocar por um provedor real mexe só em `server/payments.ts`.
+- Repositório e pasta renomeados sem acento: `Pizzaria_Forneria`.
 
 ## Ambiente
 - Usar pnpm 10 (`npm i -g pnpm@10`).

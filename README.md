@@ -51,6 +51,20 @@ docker compose -f compose.prod.yaml --env-file .env.prod up -d --build
 
 Sobem o banco, um passo único de migrations + seed e o site (imagem `standalone`, usuário sem privilégios, fotos enviadas em volume). Obs.: se o Docker falhar com "non-printable ASCII" no build, o caminho da pasta tem acento; use `COMPOSE_BAKE=false` ou clone em outro caminho.
 
+## Variáveis de ambiente
+
+Modelo em [.env.example](.env.example). Nunca versione o `.env`.
+
+| Variável | Para quê |
+|---|---|
+| `DATABASE_URL` | Conexão com o PostgreSQL |
+| `NEXT_PUBLIC_SITE_URL` / `BETTER_AUTH_URL` | Endereço público do site (https ativa HSTS e `upgrade-insecure-requests`) |
+| `BETTER_AUTH_SECRET` | Segredo das sessões, 32+ caracteres (`openssl rand -base64 48`); em produção o valor de exemplo (`dev-only…`) é recusado |
+| `TRUST_PROXY` | `true` só atrás de proxy que sobrescreve `X-Forwarded-For` (limite de requisições por IP) |
+| `UPLOAD_DIR` | Pasta das fotos enviadas pelo painel |
+| `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | Administrador criado pelo seed (senha com 12+ caracteres) |
+| `PAYMENT_SIMULATION` | `true` liga Pix e cartão simulados; `false` deixa só o pagamento presencial |
+
 ## Testes
 
 | Comando | O que roda |
